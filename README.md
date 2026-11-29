@@ -2,72 +2,62 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
 
-## Project structure
+## Estructura del proyecto
 
 ```
-├── public/                        # Archivos estáticos servidos en la raíz
-│   └── images/
-│       ├── backgrounds/           # Fondos de la app (aside, auth)
-│       ├── brand/                 # Logos (aside, auth)
-│       └── icons/                 # Iconos
-│
-├── src/
-│   ├── app/                       # Código de la aplicación Angular
-│   │   ├── core/                  # Núcleo transversal
-│   │   │   ├── guards/            # Guards de rutas
-│   │   │   ├── interceptors/      # Interceptores HTTP
-│   │   │   └── services/          # Servicios core
-│   │   │
-│   │   ├── features/              # Módulos por funcionalidad
-│   │   │   ├── artists/           # Artistas
-│   │   │   │   ├── components/
-│   │   │   │   ├── models/
-│   │   │   │   ├── pages/
-│   │   │   │   ├── services/
-│   │   │   │   └── artists.routes.ts
-│   │   │   ├── auth/              # Autenticación
-│   │   │   │   ├── components/
-│   │   │   │   ├── models/
-│   │   │   │   ├── pages/
-│   │   │   │   ├── services/
-│   │   │   │   └── auth.routes.ts
-│   │   │   ├── cart/              # Carrito
-│   │   │   │   ├── components/
-│   │   │   │   ├── models/
-│   │   │   │   ├── pages/
-│   │   │   │   ├── services/
-│   │   │   │   └── cart.routes.ts
-│   │   │   └── fonts/             # Tipografías
-│   │   │       ├── components/
-│   │   │       ├── models/
-│   │   │       ├── pages/
-│   │   │       ├── services/
-│   │   │       └── fonts.routes.ts
-│   │   │
-│   │   ├── layouts/               # Layouts de la aplicación
-│   │   │   ├── auth-layout/
-│   │   │   └── main-layout/
-│   │   │
-│   │   ├── shared/                # Código reutilizable
+public/
+└── images/
+    ├── backgrounds/
+    └── brand/
+src/
+├── app/
+│   ├── core/
+│   │   └── interceptors/
+│   │       └── auth.interceptor.ts
+│   ├── features/
+│   │   ├── artists/
+│   │   │   └── artists.routes.ts
+│   │   ├── auth/
 │   │   │   ├── components/
-│   │   │   ├── directives/
-│   │   │   └── pipes/
-│   │   │
-│   │   ├── app.config.ts          # Configuración de la app
-│   │   ├── app.routes.ts          # Rutas principales
-│   │   ├── app.ts / app.html / app.css
-│   │   └── app.spec.ts
-│   │
-│   ├── environments/              # Variables de entorno
-│   ├── index.html                 # HTML principal (incluye Google Fonts)
-│   ├── main.ts                    # Punto de entrada
-│   └── styles.css                 # Estilos globales (Tailwind)
-│
-├── angular.json                   # Configuración de Angular CLI
-├── package.json
-└── README.md
+│   │   │   │   ├── auth-card/
+│   │   │   │   ├── login-form/
+│   │   │   │   └── register-form/
+│   │   │   ├── pages/
+│   │   │   │   ├── login-page/
+│   │   │   │   └── register-page/
+│   │   │   ├── services/
+│   │   │   │   ├── auth.service.ts
+│   │   │   │   ├── locations.service.ts
+│   │   │   │   └── registration.service.ts
+│   │   │   └── auth.routes.ts
+│   │   ├── cart/
+│   │   │   └── cart.routes.ts
+│   │   └── fonts/
+│   │       └── fonts.routes.ts
+│   ├── layouts/
+│   │   ├── auth-layout/
+│   │   │   └── auth-navbar/
+│   │   └── main-layout/
+│   ├── shared/
+│   │   ├── components/
+│   │   │   ├── app-button/
+│   │   │   ├── form-field/
+│   │   │   └── select-field/
+│   │   └── utils/
+│   │       └── form-errors.ts
+│   ├── app.config.ts
+│   ├── app.routes.ts
+│   ├── app.ts
+│   ├── app.html
+│   ├── app.css
+│   └── app.spec.ts
+├── environments/
+│   ├── environment.ts
+│   └── environment.development.ts
+├── index.html
+├── main.ts
+└── styles.css
 ```
-
 ## Development server
 
 To start a local development server, run:
@@ -123,3 +113,4 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-
+import { MainLayout } from './layouts/main-layouts/main-layout';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'auth/login' },
   {
@@ -14,7 +14,7 @@ export const routes: Routes = [
     path: '',
     // canActivate: [authGuard],
     loadComponent: () =>
-      import('./layouts/main-layout/main-layout').then((m) => m.MainLayout),
+      import('./layouts/main-layouts/main-layout').then((m) => m.MainLayout),
     children: [
       {
         path: 'fuentes',
@@ -34,5 +34,28 @@ export const routes: Routes = [
     ],
   },
   // Cualquier ruta desconocida vuelve al inicio (y el guard decidirá si pide login)
+  { path: '**', redirectTo: '' },
+
+  {
+    path: '',
+    component: MainLayout,
+    // canActivate: [authGuard],
+    children: [
+      {
+        path: 'fuentes',
+        loadChildren: () => import('./features/fonts/fonts.routes').then((m) => m.FONTS_ROUTES),
+      },
+      {
+        path: 'artistas',
+        loadChildren: () =>
+          import('./features/artists/artists.routes').then((m) => m.ARTISTS_ROUTES),
+      },
+      {
+        path: 'carrito',
+        loadChildren: () => import('./features/cart/cart.routes').then((m) => m.CART_ROUTES),
+      },
+      { path: '', redirectTo: 'fuentes', pathMatch: 'full' },
+    ],
+  },
   { path: '**', redirectTo: '' },
 ];

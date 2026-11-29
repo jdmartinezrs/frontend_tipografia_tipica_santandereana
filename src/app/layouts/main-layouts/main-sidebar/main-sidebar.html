@@ -1,0 +1,19 @@
+﻿<aside
+  class="bg-brand-yellow flex w-56 shrink-0 flex-col"
+>
+  <div class="flex h-20 items-center justify-center px-4">
+    <img src="/images/brand/asideLogo.png" alt="Tipografía Típica de Santander" class="h-16 w-auto" />
+  </div>
+
+  <nav class="mt-6 flex flex-col gap-3 px-5">
+    @for (link of links; track link.path) {
+      <a
+        [routerLink]="link.path"
+        routerLinkActive="ring-2 ring-white"
+        class="bg-brand-yellow-soft rounded-full px-4 py-1.5 text-center text-sm font-medium text-black shadow-md transition hover:brightness-105"
+      >
+        {{ link.label }}
+      </a>
+    }
+  </nav>
+</aside>

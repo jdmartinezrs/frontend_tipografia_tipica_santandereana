@@ -1,0 +1,29 @@
+<header class="bg-brand-yellow flex h-16 shrink-0 items-center justify-end gap-4 px-6">
+  <label
+    class="bg-brand-yellow-soft flex w-72 items-center gap-2 rounded-full px-4 py-2 shadow-md"
+  >
+    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+    </svg>
+    <input type="search" class="w-full bg-transparent text-sm outline-none" aria-label="Buscar" />
+  </label>
+
+  <button
+    type="button"
+    class="bg-brand-yellow-soft flex w-28 justify-center rounded-full px-4 py-2 shadow-md"
+    aria-label="Carrito"
+  >
+    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="9" cy="20" r="1.5" />
+      <circle cx="18" cy="20" r="1.5" />
+      <path d="M2 3h3l2.5 12h11l2-8H6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  <button type="button" (click)="logout()" aria-label="Cerrar sesión">
+    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5">
+      <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+</header>

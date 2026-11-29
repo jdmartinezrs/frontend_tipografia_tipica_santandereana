@@ -7,6 +7,11 @@
   --color-brand-gold: #A58A2B;
   --color-brand-purple: #4A3B5C;
   --color-brand-purple-dark: #2B1B3D;
+
+   /* Nuevos, tomados del diseño (aproximados) */
+  --color-brand-yellow: #ffd54f;       /* header y sidebar (arriba) */
+  --color-brand-gold: #a58a2b;         /* sidebar (abajo) */
+  --color-brand-purple: #4a3b5c;       /* fondo del main (arriba) */
 }
 
 body {
