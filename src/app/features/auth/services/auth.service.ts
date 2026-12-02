@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { tap } from 'rxjs';
+import { catchError, of, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 
 export interface LoginRequest {
@@ -30,6 +30,23 @@ export class AuthService {
 
   accessToken(): string | null {
     return sessionStorage.getItem(ACCESS_TOKEN_KEY) ?? localStorage.getItem(ACCESS_TOKEN_KEY);
+  }
+
+  logout() {
+    const refreshToken = this.refreshToken();
+    if (!refreshToken) {
+      this.clearTokens();
+      return of(void 0);
+    }
+
+    return this.http.post<void>(`${environment.apiUrl}/auth/logout`, { refreshToken }).pipe(
+      catchError(() => of(void 0)),
+      tap(() => this.clearTokens()),
+    );
+  }
+
+  private refreshToken(): string | null {
+    return sessionStorage.getItem(REFRESH_TOKEN_KEY) ?? localStorage.getItem(REFRESH_TOKEN_KEY);
   }
 
   private saveTokens(tokens: LoginResponse, remember: boolean) {

@@ -5,58 +5,99 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 ## Estructura del proyecto
 
 ```
-public/
-└── images/
-    ├── backgrounds/
-    └── brand/
-src/
-├── app/
-│   ├── core/
-│   │   └── interceptors/
-│   │       └── auth.interceptor.ts
-│   ├── features/
-│   │   ├── artists/
-│   │   │   └── artists.routes.ts
-│   │   ├── auth/
+.
+├── angular.json
+├── package.json
+├── package-lock.json
+├── public/
+│   ├── favicon.ico
+│   └── images/
+│       ├── backgrounds/
+│       │   ├── asidebackground.png
+│       │   ├── auth-bg.png
+│       │   └── sidebarbackground.png
+│       └── brand/
+│           ├── asideLogo.png
+│           └── logo-auth.png
+├── src/
+│   ├── app/
+│   │   ├── core/
+│   │   │   └── interceptors/
+│   │   │       └── auth.interceptor.ts
+│   │   ├── features/
+│   │   │   ├── artists/
+│   │   │   │   └── artists.routes.ts
+│   │   │   ├── auth/
+│   │   │   │   ├── components/
+│   │   │   │   │   ├── auth-card/
+│   │   │   │   │   │   └── auth-card.ts
+│   │   │   │   │   ├── login-form/
+│   │   │   │   │   │   ├── login-form.html
+│   │   │   │   │   │   └── login-form.ts
+│   │   │   │   │   └── register-form/
+│   │   │   │   │       ├── register-form.html
+│   │   │   │   │       └── register-form.ts
+│   │   │   │   ├── pages/
+│   │   │   │   │   ├── login-page/
+│   │   │   │   │   │   └── login-page.ts
+│   │   │   │   │   └── register-page/
+│   │   │   │   │       └── register-page.ts
+│   │   │   │   ├── services/
+│   │   │   │   │   ├── auth.service.ts
+│   │   │   │   │   ├── locations.service.ts
+│   │   │   │   │   └── registration.service.ts
+│   │   │   │   └── auth.routes.ts
+│   │   │   ├── cart/
+│   │   │   │   └── cart.routes.ts
+│   │   │   └── fonts/
+│   │   │       ├── pages/
+│   │   │       │   └── fonts-page/
+│   │   │       │       └── fonts-page.ts
+│   │   │       └── fonts.routes.ts
+│   │   ├── layouts/
+│   │   │   ├── auth-layout/
+│   │   │   │   ├── auth-layout.html
+│   │   │   │   ├── auth-layout.ts
+│   │   │   │   └── auth-navbar/
+│   │   │   │       ├── auth-navbar.html
+│   │   │   │       └── auth-navbar.ts
+│   │   │   └── main-layouts/
+│   │   │       ├── main-header/
+│   │   │       │   ├── main-header.html
+│   │   │       │   └── main-header.ts
+│   │   │       ├── main-sidebar/
+│   │   │       │   ├── main-sidebar.html
+│   │   │       │   └── main-sidebar.ts
+│   │   │       ├── main-layout.html
+│   │   │       └── main-layout.ts
+│   │   ├── shared/
 │   │   │   ├── components/
-│   │   │   │   ├── auth-card/
-│   │   │   │   ├── login-form/
-│   │   │   │   └── register-form/
-│   │   │   ├── pages/
-│   │   │   │   ├── login-page/
-│   │   │   │   └── register-page/
-│   │   │   ├── services/
-│   │   │   │   ├── auth.service.ts
-│   │   │   │   ├── locations.service.ts
-│   │   │   │   └── registration.service.ts
-│   │   │   └── auth.routes.ts
-│   │   ├── cart/
-│   │   │   └── cart.routes.ts
-│   │   └── fonts/
-│   │       └── fonts.routes.ts
-│   ├── layouts/
-│   │   ├── auth-layout/
-│   │   │   └── auth-navbar/
-│   │   └── main-layout/
-│   ├── shared/
-│   │   ├── components/
-│   │   │   ├── app-button/
-│   │   │   ├── form-field/
-│   │   │   └── select-field/
-│   │   └── utils/
-│   │       └── form-errors.ts
-│   ├── app.config.ts
-│   ├── app.routes.ts
-│   ├── app.ts
-│   ├── app.html
-│   ├── app.css
-│   └── app.spec.ts
-├── environments/
-│   ├── environment.ts
-│   └── environment.development.ts
-├── index.html
-├── main.ts
-└── styles.css
+│   │   │   │   ├── app-button/
+│   │   │   │   │   └── app-button.ts
+│   │   │   │   ├── form-field/
+│   │   │   │   │   ├── form-field.html
+│   │   │   │   │   └── form-field.ts
+│   │   │   │   └── select-field/
+│   │   │   │       ├── select-field.html
+│   │   │   │       └── select-field.ts
+│   │   │   ├── utils/
+│   │   │   │   └── form-errors.ts
+│   │   │   ├── app.config.ts
+│   │   │   ├── app.css
+│   │   │   ├── app.html
+│   │   │   ├── app.routes.ts
+│   │   │   ├── app.spec.ts
+│   │   │   └── app.ts
+│   │   ├── environments/
+│   │   │   ├── environment.development.ts
+│   │   │   └── environment.ts
+│   │   ├── index.html
+│   │   ├── main.ts
+│   │   └── styles.css
+├── tsconfig.app.json
+├── tsconfig.json
+├── tsconfig.spec.json
+└── README.md
 ```
 ## Development server
 
