@@ -1,11 +1,12 @@
-﻿<aside
-  class="bg-brand-yellow flex w-56 shrink-0 flex-col"
+<aside
+  class="flex h-full w-56 shrink-0 flex-col"
+  style="background-image: url('/images/backgrounds/sidebarbackground.png'), linear-gradient(180deg, #ffd54f, #a58a2b); background-size: 100% auto, 100% 100%; background-position: center bottom, center; background-repeat: no-repeat;"
 >
-  <div class="flex h-20 items-center justify-center px-4">
-    <img src="/images/brand/asideLogo.png" alt="Tipografía Típica de Santander" class="h-16 w-auto" />
+  <div class="flex h-48 shrink-0 items-center justify-center px-4 pt-4">
+    <img src="/images/brand/asideLogo.png" alt="Tipografía Típica de Santander" class="h-[145px] w-auto" />
   </div>
 
-  <nav class="mt-6 flex flex-col gap-3 px-5">
+  <nav class="mt-12 flex flex-col gap-5 px-5">
     @for (link of links; track link.path) {
       <a
         [routerLink]="link.path"
