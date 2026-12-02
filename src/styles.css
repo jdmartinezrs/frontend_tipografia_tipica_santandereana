@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@angular/cdk/overlay-prebuilt.css';
 
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -16,4 +17,14 @@
 
 body {
   font-family: var(--font-sans);
+}
+
+.logout-dialog-backdrop {
+  background: rgb(31 19 43 / 68%);
+  backdrop-filter: blur(3px);
+}
+
+.logout-dialog-panel {
+  overflow: hidden;
+  border-radius: 1.5rem;
 }

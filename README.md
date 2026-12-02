@@ -31,6 +31,8 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 │   │   │   │   ├── components/
 │   │   │   │   │   ├── auth-card/
 │   │   │   │   │   │   └── auth-card.ts
+│   │   │   │   │   ├── logout-confirm-dialog/
+│   │   │   │   │   │   └── logout-confirm-dialog.ts
 │   │   │   │   │   ├── login-form/
 │   │   │   │   │   │   ├── login-form.html
 │   │   │   │   │   │   └── login-form.ts

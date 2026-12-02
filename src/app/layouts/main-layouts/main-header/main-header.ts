@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { Dialog } from '@angular/cdk/dialog';
 import { AuthService } from '../../../features/auth/services/auth.service';
+import { LogoutConfirmDialog } from '../../../features/auth/components/logout-confirm-dialog/logout-confirm-dialog';
 
 @Component({
   selector: 'app-main-header',
@@ -9,10 +11,28 @@ import { AuthService } from '../../../features/auth/services/auth.service';
 export class MainHeader {
   private auth = inject(AuthService);
   private router = inject(Router);
+  private dialog = inject(Dialog);
 
-  logout(): void {
-    this.auth.logout().subscribe(() => {
-      void this.router.navigateByUrl('/auth/login');
+  confirmLogout(): void {
+    const dialogRef = this.dialog.open<boolean>(LogoutConfirmDialog, {
+      role: 'alertdialog',
+      ariaModal: true,
+      ariaLabelledBy: 'logout-dialog-title',
+      ariaDescribedBy: 'logout-dialog-description',
+      panelClass: 'logout-dialog-panel',
+      backdropClass: 'logout-dialog-backdrop',
+      width: 'min(28rem, calc(100vw - 2rem))',
+      maxWidth: 'calc(100vw - 2rem)',
+      autoFocus: 'first-tabbable',
+      restoreFocus: true,
+    });
+
+    dialogRef.closed.subscribe((confirmed) => {
+      if (!confirmed) return;
+
+      this.auth.logout().subscribe(() => {
+        void this.router.navigateByUrl('/auth/login');
+      });
     });
   }
 }

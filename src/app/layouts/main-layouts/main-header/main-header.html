@@ -21,7 +21,12 @@
     </svg>
   </button>
 
-  <button type="button" (click)="logout()" aria-label="Cerrar sesión">
+  <button
+    type="button"
+    (click)="confirmLogout()"
+    aria-label="Cerrar sesi&#243;n"
+    class="rounded-full p-2 transition hover:bg-brand-yellow-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b1b3d]"
+  >
     <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5">
       <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
