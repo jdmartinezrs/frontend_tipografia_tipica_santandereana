@@ -1,0 +1,31 @@
+<article
+  class="flex h-[79px] w-full flex-col overflow-hidden rounded-xl bg-gradient-to-b from-[#fff176] to-[#ffd54f] shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
+  style="min-height: 7.5rem"
+>
+  <!-- Vista previa -->
+  <div class="flex flex-1 items-center justify-center overflow-hidden px-3">
+    <span
+      class="truncate text-4xl leading-none text-black"
+      [style.font-family]="'\'' + font().name + '\', sans-serif'"
+    >
+      {{ text() || 'ADSO' }}
+    </span>
+  </div>
+
+  <!-- Pie: nombre + select -->
+  <footer class="flex items-center justify-between gap-2 px-3 pb-2">
+    <span class="truncate text-[11px] font-semibold leading-tight text-black">
+      {{ font().name }}
+    </span>
+
+    <select
+      class="w-16 shrink-0 cursor-pointer rounded-full bg-white px-2 py-0.5 text-[9px] text-black shadow-sm outline-none focus-visible:outline-2 focus-visible:outline-[#2b1b3d]"
+      [attr.aria-label]="'Estilo de ' + font().name"
+      (change)="onStyleChange($event)"
+    >
+      @for (option of styleOptions(); track option) {
+        <option [value]="option" [selected]="option === font().style">{{ option }}</option>
+      }
+    </select>
+  </footer>
+</article>

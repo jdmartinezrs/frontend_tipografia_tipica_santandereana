@@ -6,6 +6,14 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 
 ```
 .
+├── .editorconfig
+├── .gitignore
+├── .postcssrc.json
+├── .prettierrc
+├── .vscode/
+│   ├── extensions.json
+│   ├── launch.json
+│   └── tasks.json
 ├── angular.json
 ├── package.json
 ├── package-lock.json
@@ -16,46 +24,61 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 │       │   ├── asidebackground.png
 │       │   ├── auth-bg.png
 │       │   └── sidebarbackground.png
-│       └── brand/
-│           ├── asideLogo.png
-│           └── logo-auth.png
+│       ├── brand/
+│       │   ├── asideLogo.png
+│       │   └── logo-auth.png
+│       └── icons/
 ├── src/
 │   ├── app/
 │   │   ├── core/
-│   │   │   └── interceptors/
-│   │   │       └── auth.interceptor.ts
+│   │   │   ├── guards/
+│   │   │   ├── interceptors/
+│   │   │   │   └── auth.interceptor.ts
+│   │   │   └── services/
 │   │   ├── features/
 │   │   │   ├── artists/
-│   │   │   │   └── artists.routes.ts
+│   │   │   │   ├── artists.routes.ts
+│   │   │   │   ├── components/
+│   │   │   │   ├── models/
+│   │   │   │   ├── pages/
+│   │   │   │   └── services/
 │   │   │   ├── auth/
+│   │   │   │   ├── auth.routes.ts
 │   │   │   │   ├── components/
 │   │   │   │   │   ├── auth-card/
 │   │   │   │   │   │   └── auth-card.ts
-│   │   │   │   │   ├── logout-confirm-dialog/
-│   │   │   │   │   │   └── logout-confirm-dialog.ts
 │   │   │   │   │   ├── login-form/
 │   │   │   │   │   │   ├── login-form.html
 │   │   │   │   │   │   └── login-form.ts
+│   │   │   │   │   ├── logout-confirm-dialog/
+│   │   │   │   │   │   └── logout-confirm-dialog.ts
 │   │   │   │   │   └── register-form/
 │   │   │   │   │       ├── register-form.html
 │   │   │   │   │       └── register-form.ts
+│   │   │   │   ├── models/
 │   │   │   │   ├── pages/
 │   │   │   │   │   ├── login-page/
 │   │   │   │   │   │   └── login-page.ts
 │   │   │   │   │   └── register-page/
 │   │   │   │   │       └── register-page.ts
-│   │   │   │   ├── services/
-│   │   │   │   │   ├── auth.service.ts
-│   │   │   │   │   ├── locations.service.ts
-│   │   │   │   │   └── registration.service.ts
-│   │   │   │   └── auth.routes.ts
+│   │   │   │   └── services/
+│   │   │   │       ├── auth.service.ts
+│   │   │   │       ├── locations.service.ts
+│   │   │   │       └── registration.service.ts
 │   │   │   ├── cart/
-│   │   │   │   └── cart.routes.ts
+│   │   │   │   ├── cart.routes.ts
+│   │   │   │   ├── components/
+│   │   │   │   ├── models/
+│   │   │   │   ├── pages/
+│   │   │   │   └── services/
 │   │   │   └── fonts/
+│   │   │       ├── fonts.routes.ts
+│   │   │       ├── components/
+│   │   │       ├── models/
 │   │   │       ├── pages/
 │   │   │       │   └── fonts-page/
 │   │   │       │       └── fonts-page.ts
-│   │   │       └── fonts.routes.ts
+│   │   │       └── services/
 │   │   ├── layouts/
 │   │   │   ├── auth-layout/
 │   │   │   │   ├── auth-layout.html
@@ -67,11 +90,11 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 │   │   │       ├── main-header/
 │   │   │       │   ├── main-header.html
 │   │   │       │   └── main-header.ts
-│   │   │       ├── main-sidebar/
-│   │   │       │   ├── main-sidebar.html
-│   │   │       │   └── main-sidebar.ts
 │   │   │       ├── main-layout.html
-│   │   │       └── main-layout.ts
+│   │   │       ├── main-layout.ts
+│   │   │       └── main-sidebar/
+│   │   │           ├── main-sidebar.html
+│   │   │           └── main-sidebar.ts
 │   │   ├── shared/
 │   │   │   ├── components/
 │   │   │   │   ├── app-button/
@@ -82,6 +105,8 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 │   │   │   │   └── select-field/
 │   │   │   │       ├── select-field.html
 │   │   │   │       └── select-field.ts
+│   │   │   ├── directives/
+│   │   │   ├── pipes/
 │   │   │   ├── utils/
 │   │   │   │   └── form-errors.ts
 │   │   │   ├── app.config.ts
