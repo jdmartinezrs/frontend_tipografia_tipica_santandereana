@@ -1,6 +1,6 @@
-import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
-import { catchError, of, tap } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { catchError, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 
 export interface LoginRequest {
@@ -15,12 +15,39 @@ export interface LoginResponse {
   expiresIn: number;
 }
 
+export type Rol = 'ADMIN' | 'CLIENTE';
+
+export interface CiudadUsuario {
+  ciudadId: number;
+  nombre: string;
+}
+
+// DTO de GET /api/usuarios/me. El rol se obtiene siempre del backend.
+export interface Usuario {
+  usuarioId: number;
+  nombre: string;
+  apellidos: string | null;
+  username: string;
+  email: string;
+  rol: Rol;
+  tipoCliente: 'PERSONA' | 'EMPRESA' | 'AGENCIA' | null;
+  ciudad: CiudadUsuario | null;
+  telefono: string | null;
+  estado: 'ACTIVO' | 'INACTIVO';
+  intentosFallidos: number;
+  bloqueadoHasta: string | null;
+  fechaRegistro: string;
+}
+
 const ACCESS_TOKEN_KEY = 'accessToken';
 const REFRESH_TOKEN_KEY = 'refreshToken';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
+  readonly currentUser = signal<Usuario | null>(null);
+  readonly isAdmin = computed(() => this.currentUser()?.rol === 'ADMIN');
+  readonly isCliente = computed(() => this.currentUser()?.rol === 'CLIENTE');
 
   login(request: LoginRequest, remember = false) {
     return this.http.post<LoginResponse>(`${environment.apiUrl}/auth/login`, request).pipe(
@@ -32,7 +59,19 @@ export class AuthService {
     return sessionStorage.getItem(ACCESS_TOKEN_KEY) ?? localStorage.getItem(ACCESS_TOKEN_KEY);
   }
 
+  loadCurrentUser() {
+    return this.http.get<Usuario>(`${environment.apiUrl}/usuarios/me`).pipe(
+      tap((user) => this.currentUser.set(user)),
+      catchError((error: HttpErrorResponse) => {
+        this.currentUser.set(null);
+        if (error.status === 401) this.clearTokens();
+        return throwError(() => error);
+      }),
+    );
+  }
+
   logout() {
+    this.currentUser.set(null);
     const refreshToken = this.refreshToken();
     if (!refreshToken) {
       this.clearTokens();

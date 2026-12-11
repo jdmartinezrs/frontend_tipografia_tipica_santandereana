@@ -1,9 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthCard } from '../../components/auth-card/auth-card';
 import { LoginForm, LoginValue } from '../../components/login-form/login-form';
 import { AuthService } from '../../services/auth.service';
+
+export function safeReturnUrl(value: string | null, role: 'ADMIN' | 'CLIENTE'): string | null {
+  if (!value || !value.startsWith('/') || value.startsWith('//')) return null;
+  const path = value.split(/[?#]/, 1)[0].split('/').filter(Boolean);
+  if (role === 'ADMIN') return path[0] === 'admin' ? value : null;
+  return ['fuentes', 'artistas', 'carrito', 'mis-fuentes'].includes(path[0] ?? '') ? value : null;
+}
 
 @Component({
   selector: 'app-login-page',
@@ -20,6 +27,7 @@ import { AuthService } from '../../services/auth.service';
 export class LoginPage {
   private auth = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   submitting = signal(false);
   error = signal('');
 
@@ -31,8 +39,17 @@ export class LoginPage {
     this.auth.login({ username: value.username.trim(), password: value.password }, value.remember)
       .subscribe({
         next: () => {
-          this.submitting.set(false);
-          void this.router.navigateByUrl('/fuentes');
+          this.auth.loadCurrentUser().subscribe({
+            next: (user) => {
+              this.submitting.set(false);
+              const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+              void this.router.navigateByUrl(safeReturnUrl(returnUrl, user.rol) ?? (user.rol === 'ADMIN' ? '/admin/dashboard' : '/fuentes'));
+            },
+            error: (error: HttpErrorResponse) => {
+              this.error.set(this.loginErrorMessage(error));
+              this.submitting.set(false);
+            },
+          });
         },
         error: (error: HttpErrorResponse) => {
           this.error.set(this.loginErrorMessage(error));

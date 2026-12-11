@@ -7,7 +7,7 @@
   </div>
 
   <nav class="mt-12 flex flex-col gap-5 px-5">
-    @for (link of links; track link.path) {
+    @for (link of links(); track link.path) {
       <a
         [routerLink]="link.path"
         routerLinkActive="ring-2 ring-white"

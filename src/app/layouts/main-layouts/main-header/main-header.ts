@@ -13,6 +13,9 @@ export class MainHeader {
   private router = inject(Router);
   private dialog = inject(Dialog);
 
+  readonly currentUser = this.auth.currentUser;
+  readonly isCliente = this.auth.isCliente;
+
   confirmLogout(): void {
     const dialogRef = this.dialog.open<boolean>(LogoutConfirmDialog, {
       role: 'alertdialog',

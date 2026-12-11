@@ -1,60 +1,48 @@
 import { Routes } from '@angular/router';
-import { MainLayout } from './layouts/main-layouts/main-layout';
+import { authGuard } from './core/guards/auth.guard';
+import { defaultRouteGuard } from './core/guards/default-route.guard';
+import { roleChildGuard } from './core/guards/role.guard';
+
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'auth/login' },
   {
     path: 'auth',
     title: 'Acceso | Tipografía Típica de Santander',
-    loadComponent: () =>
-      import('./layouts/auth-layout/auth-layout').then((m) => m.AuthLayout),
-    loadChildren: () =>
-      import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
+    loadComponent: () => import('./layouts/auth-layout/auth-layout').then((m) => m.AuthLayout),
+    loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },
   {
     path: '',
-    // canActivate: [authGuard],
-    loadComponent: () =>
-      import('./layouts/main-layouts/main-layout').then((m) => m.MainLayout),
+    canActivate: [authGuard],
+    loadComponent: () => import('./layouts/main-layouts/main-layout').then((m) => m.MainLayout),
     children: [
       {
-        path: 'fuentes',
-        loadChildren: () =>
-          import('./features/fonts/fonts.routes').then((m) => m.FONTS_ROUTES),
+        path: '',
+        pathMatch: 'full',
+        canActivate: [defaultRouteGuard],
+        loadComponent: () => import('./core/pages/route-redirect-page').then((m) => m.RouteRedirectPage),
       },
       {
-        path: 'artistas',
-        loadChildren: () =>
-          import('./features/artists/artists.routes').then((m) => m.ARTISTS_ROUTES),
+        path: '',
+        canActivateChild: [roleChildGuard],
+        data: { roles: ['CLIENTE'] },
+        children: [
+          { path: 'fuentes', loadChildren: () => import('./features/fonts/fonts.routes').then((m) => m.FONTS_ROUTES) },
+          { path: 'artistas', loadChildren: () => import('./features/artists/artists.routes').then((m) => m.ARTISTS_ROUTES) },
+          { path: 'carrito', loadChildren: () => import('./features/cart/cart.routes').then((m) => m.CART_ROUTES) },
+          { path: 'mis-fuentes', loadComponent: () => import('./features/admin/pages/my-fonts-page').then((m) => m.MyFontsPage) },
+        ],
       },
       {
-        path: 'carrito',
-        loadChildren: () =>
-          import('./features/cart/cart.routes').then((m) => m.CART_ROUTES),
+        path: 'admin',
+        canActivateChild: [roleChildGuard],
+        data: { roles: ['ADMIN'] },
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+          { path: 'dashboard', loadComponent: () => import('./features/admin/pages/dashboard-page').then((m) => m.AdminDashboardPage) },
+          { path: 'fuentes', loadComponent: () => import('./features/admin/pages/fonts-page').then((m) => m.AdminFontsPage) },
+          { path: 'artistas', loadComponent: () => import('./features/admin/pages/artists-page').then((m) => m.AdminArtistsPage) },
+        ],
       },
-    ],
-  },
-  // Cualquier ruta desconocida vuelve al inicio (y el guard decidirá si pide login)
-  { path: '**', redirectTo: '' },
-
-  {
-    path: '',
-    component: MainLayout,
-    // canActivate: [authGuard],
-    children: [
-      {
-        path: 'fuentes',
-        loadChildren: () => import('./features/fonts/fonts.routes').then((m) => m.FONTS_ROUTES),
-      },
-      {
-        path: 'artistas',
-        loadChildren: () =>
-          import('./features/artists/artists.routes').then((m) => m.ARTISTS_ROUTES),
-      },
-      {
-        path: 'carrito',
-        loadChildren: () => import('./features/cart/cart.routes').then((m) => m.CART_ROUTES),
-      },
-      { path: '', redirectTo: 'fuentes', pathMatch: 'full' },
     ],
   },
   { path: '**', redirectTo: '' },
