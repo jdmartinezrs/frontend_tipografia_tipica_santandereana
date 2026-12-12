@@ -23,8 +23,8 @@ import { AdminFontDialog } from '../components/admin-font-dialog';
       <div class="max-w-xl">
         <app-form-field id="admin-font-search" label="" placeholder="Buscar por nombre de la Fuente" [control]="searchControl" />
       </div>
-      <section aria-label="Listado de fuentes" class="overflow-hidden rounded-3xl bg-gradient-to-br from-[#fff1a8] via-[#f7d978] to-[#eabb3d] p-1 shadow-xl">
-        <div class="overflow-x-auto rounded-[calc(1.5rem-4px)] bg-white/90 p-4 sm:p-6">
+      <section aria-label="Listado de fuentes" class="overflow-hidden rounded-3xl bg-gradient-to-b from-[#fff176] to-[#ffd54f] p-4 shadow-xl sm:p-6">
+        <div class="overflow-x-auto">
           @if (loading()) {
             <p class="py-12 text-center text-[#352642]" role="status">Cargando fuentes…</p>
           } @else if (error()) {

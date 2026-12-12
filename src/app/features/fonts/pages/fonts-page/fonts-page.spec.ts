@@ -1,0 +1,63 @@
+import { TestBed } from '@angular/core/testing';
+import { Observable, of, throwError } from 'rxjs';
+import { CatalogService } from '../../catalog.service';
+import { FontCatalogPage, FontItem } from '../../models/font-item';
+import { FontsPage } from './fonts-page';
+
+describe('FontsPage', () => {
+  let catalog: { list: ReturnType<typeof vi.fn> };
+  let page: FontsPage;
+  const item: FontItem = { id: 1, nombre: 'Fuente', slug: 'fuente', artista: 'Artista', categoria: 'Display', precioDesde: 9000, previewUrl: null, totalVariantes: 1 };
+
+  beforeEach(() => {
+    catalog = { list: vi.fn().mockReturnValue(of({ content: [item], totalPages: 2 })) };
+    TestBed.configureTestingModule({ imports: [FontsPage], providers: [{ provide: CatalogService, useValue: catalog }] });
+    page = TestBed.createComponent(FontsPage).componentInstance;
+  });
+
+  it('carga inicialmente doce fuentes y debouncea la búsqueda reiniciando página', async () => {
+    expect(catalog.list).toHaveBeenCalledWith('', 0, 12);
+    vi.useFakeTimers();
+    page.changePage(1);
+    catalog.list.mockClear();
+    page.searchControl.setValue('serif');
+    await vi.advanceTimersByTimeAsync(299);
+    expect(catalog.list).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(catalog.list).toHaveBeenCalledWith('serif', 0, 12);
+    expect(page.page()).toBe(0);
+    vi.useRealTimers();
+  });
+
+  it('pagina en el servidor', () => {
+    page.changePage(1);
+    expect(catalog.list).toHaveBeenLastCalledWith('', 1, 12);
+    expect(page.page()).toBe(1);
+    expect(page.totalPages()).toBe(2);
+  });
+
+  it('previewText solo actualiza la vista y no consulta el catálogo', () => {
+    const callCount = catalog.list.mock.calls.length;
+    page.onPreviewInput({ target: { value: 'Texto para muestra' } } as unknown as Event);
+    expect(page.previewText()).toBe('Texto para muestra');
+    expect(catalog.list).toHaveBeenCalledTimes(callCount);
+  });
+
+  it('maneja lista vacía y error del servidor', () => {
+    catalog.list.mockReturnValueOnce(of({ content: [], totalPages: 0 } satisfies FontCatalogPage));
+    page.load();
+    expect(page.items()).toEqual([]);
+    catalog.list.mockReturnValueOnce(throwError(() => ({ error: { message: 'Catálogo no disponible' } })));
+    page.load();
+    expect(page.error()).toBe('Catálogo no disponible');
+  });
+
+  it('cancela una petición anterior al iniciar otra búsqueda', () => {
+    let cancelled = false;
+    const previous = new Observable<FontCatalogPage>(() => () => { cancelled = true; });
+    catalog.list.mockReturnValueOnce(previous).mockReturnValueOnce(of({ content: [], totalPages: 1 }));
+    page.load();
+    page.changePage(1);
+    expect(cancelled).toBe(true);
+  });
+});

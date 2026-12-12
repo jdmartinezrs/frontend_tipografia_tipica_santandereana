@@ -1,5 +1,18 @@
 export interface FontItem {
-  id: string;
-  name: string;       // nombre mostrado y valor de font-family
-  style: string;      // valor inicial del select: 'Sans', 'Serif', etc.
+  id: number | string;
+  nombre: string;
+  slug: string;
+  artista: string;
+  categoria: string;
+  precioDesde: number;
+  previewUrl: string | null;
+  totalVariantes: number;
+}
+
+export interface FontCatalogPage {
+  content: FontItem[];
+  totalPages: number;
+  totalElements?: number;
+  number?: number;
+  size?: number;
 }

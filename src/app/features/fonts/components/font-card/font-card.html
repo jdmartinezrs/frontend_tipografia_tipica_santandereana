@@ -1,31 +1,23 @@
 <article
-  class="flex h-[79px] w-full flex-col overflow-hidden rounded-xl bg-gradient-to-b from-[#fff176] to-[#ffd54f] shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
-  style="min-height: 7.5rem"
+  class="flex min-h-[7.5rem] w-full min-w-0 flex-col overflow-hidden rounded-xl bg-gradient-to-b from-[#fff176] to-[#ffd54f] shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
 >
-  <!-- Vista previa -->
-  <div class="flex flex-1 items-center justify-center overflow-hidden px-3">
+  <div class="flex min-h-16 min-w-0 flex-1 items-center justify-center overflow-hidden px-3">
     <span
-      class="truncate text-4xl leading-none text-black"
-      [style.font-family]="'\'' + font().name + '\', sans-serif'"
-    >
-      {{ text() || 'ADSO' }}
-    </span>
+      class="block max-w-full truncate whitespace-nowrap text-4xl leading-none text-black"
+      [class.opacity-40]="!loaded() && !failed()"
+      [style.font-family]="fontFamily()"
+    >{{ preview() }}</span>
   </div>
 
-  <!-- Pie: nombre + select -->
-  <footer class="flex items-center justify-between gap-2 px-3 pb-2">
-    <span class="truncate text-[11px] font-semibold leading-tight text-black">
-      {{ font().name }}
-    </span>
-
-    <select
-      class="w-16 shrink-0 cursor-pointer rounded-full bg-white px-2 py-0.5 text-[9px] text-black shadow-sm outline-none focus-visible:outline-2 focus-visible:outline-[#2b1b3d]"
-      [attr.aria-label]="'Estilo de ' + font().name"
-      (change)="onStyleChange($event)"
-    >
-      @for (option of styleOptions(); track option) {
-        <option [value]="option" [selected]="option === font().style">{{ option }}</option>
-      }
-    </select>
+  <footer class="flex min-w-0 items-end justify-between gap-3 px-3 pb-2 text-black">
+    <div class="min-w-0">
+      <p class="truncate text-[11px] font-semibold leading-tight" [title]="font().nombre">{{ font().nombre }}</p>
+      <p class="truncate text-[10px] leading-tight" [title]="font().artista">{{ font().artista }}</p>
+    </div>
+    <div class="shrink-0 text-right text-[10px] leading-tight">
+      @if (font().totalVariantes > 1) { <p>{{ font().totalVariantes }} pesos</p> }
+      <p>Desde ${{ priceLabel() }}</p>
+      @if (failed()) { <p class="font-semibold text-red-900" role="status">Sin vista previa</p> }
+    </div>
   </footer>
 </article>
