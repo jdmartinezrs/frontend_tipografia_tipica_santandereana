@@ -32,4 +32,25 @@ describe('FontCard', () => {
     expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain('Sin vista previa');
     expect(fixture.nativeElement.querySelector('span').style.fontFamily).toBe('sans-serif');
   });
+
+  it('mantiene altura fija con y sin selector de variante', () => {
+    load = vi.fn().mockResolvedValue(undefined);
+    TestBed.configureTestingModule({ imports: [FontCard], providers: [{ provide: FontLoader, useValue: { load } }] });
+    const withoutSelector = TestBed.createComponent(FontCard);
+    withoutSelector.componentRef.setInput('font', item);
+    withoutSelector.detectChanges();
+    const cardClass = withoutSelector.nativeElement.querySelector('article').className;
+
+    const withSelector = TestBed.createComponent(FontCard);
+    withSelector.componentRef.setInput('font', {
+      ...item,
+      variantes: [
+        { id: 1, peso: 'Regular', grosor: 400, estilo: 'NORMAL', previewUrl: item.previewUrl },
+        { id: 2, peso: 'Bold', grosor: 700, estilo: 'NORMAL', previewUrl: item.previewUrl },
+      ],
+    });
+    withSelector.detectChanges();
+    expect(withSelector.nativeElement.querySelector('select')).not.toBeNull();
+    expect(withSelector.nativeElement.querySelector('article').className).toBe(cardClass);
+  });
 });

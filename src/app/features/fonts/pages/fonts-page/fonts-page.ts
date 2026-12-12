@@ -9,31 +9,36 @@ import { FontItem } from '../../models/font-item';
 @Component({
   selector: 'app-fonts-page', imports: [ReactiveFormsModule, FontCard],
   template: `
-    <div class="sticky top-0 z-10 -mx-6 bg-gradient-to-b from-brand-purple to-brand-purple/95 px-6 pb-4 pt-1">
-      <p class="mb-2 text-xs font-semibold text-brand-yellow">Visualiza lo que escribas en las diferentes fuentes tipográficas</p>
-      <input type="text" [value]="previewText()" placeholder="Escribe algo" aria-label="Texto de vista previa" class="w-full rounded-sm bg-white/20 px-4 py-3 text-xl text-brand-yellow outline-none placeholder:text-brand-yellow/80" (input)="onPreviewInput($event)" />
-      <div class="mt-4 max-w-lg">
-        <label for="font-search" class="sr-only">Buscar fuente por nombre</label>
-        <input id="font-search" type="search" [formControl]="searchControl" placeholder="Buscar fuente por nombre" class="w-full rounded-full bg-white px-4 py-2.5 text-sm text-[#2b1b3d] shadow-md outline-none focus:ring-2 focus:ring-brand-yellow" />
+    <div class="flex h-full min-h-0 flex-col">
+      <div class="sticky top-0 z-10 shrink-0 bg-gradient-to-b from-brand-purple to-brand-purple/95 pb-4 pt-1">
+        <div class="mx-auto w-full max-w-7xl">
+          <p class="mb-2 text-xs font-semibold text-brand-yellow">Visualiza lo que escribas en las diferentes fuentes tipográficas</p>
+          <input type="text" [value]="previewText()" placeholder="Escribe algo" aria-label="Texto de vista previa" class="w-full rounded-sm bg-white/20 px-4 py-3 text-xl text-brand-yellow outline-none placeholder:text-brand-yellow/80" (input)="onPreviewInput($event)" />
+          <div class="mt-4 max-w-lg">
+            <label for="font-search" class="sr-only">Buscar fuente por nombre</label>
+            <input id="font-search" type="search" [formControl]="searchControl" placeholder="Buscar fuente por nombre" class="w-full rounded-full bg-white px-4 py-2.5 text-sm text-[#2b1b3d] shadow-md outline-none focus:ring-2 focus:ring-brand-yellow" />
+          </div>
+        </div>
       </div>
-    </div>
 
-    @if (error()) {
-      <div class="mx-auto mt-6 max-w-[60rem] rounded-xl bg-white/10 p-6 text-center text-white"><p role="alert">{{ error() }}</p><button type="button" class="mt-4 rounded-full bg-brand-yellow px-5 py-2 font-semibold text-[#2b1b3d]" (click)="load()">Reintentar</button></div>
-    } @else if (!loading() && items().length === 0) {
-      <p class="mt-6 text-center text-white" role="status">No hay fuentes disponibles</p>
-    } @else {
-      <section aria-label="Fuentes disponibles" [class.opacity-50]="loading()" class="mx-auto mt-5 grid max-w-[60rem] grid-cols-1 gap-6 px-2 transition-opacity md:grid-cols-2 xl:grid-cols-3">
-        @for (font of items(); track font.id) { <app-font-card [font]="font" [text]="previewText()" /> }
-      </section>
-      @if (totalPages() > 1) {
-        <nav aria-label="Paginación de fuentes" class="mt-5 flex items-center justify-center gap-4 text-sm text-white">
-          <button type="button" class="rounded-full border border-white/50 px-4 py-2 disabled:opacity-40" [disabled]="page() <= 0 || loading()" (click)="changePage(page() - 1)">Anterior</button>
-          <span>Página {{ page() + 1 }} de {{ totalPages() }}</span>
-          <button type="button" class="rounded-full border border-white/50 px-4 py-2 disabled:opacity-40" [disabled]="page() + 1 >= totalPages() || loading()" (click)="changePage(page() + 1)">Siguiente</button>
-        </nav>
-      }
-    }
+      <div class="min-h-0 flex-1">
+        @if (error()) {
+          <div class="mx-auto mt-6 max-w-7xl rounded-xl bg-white/10 p-6 text-center text-white"><p role="alert">{{ error() }}</p><button type="button" class="mt-4 rounded-full bg-brand-yellow px-5 py-2 font-semibold text-[#2b1b3d]" (click)="load()">Reintentar</button></div>
+        } @else if (!loading() && items().length === 0) {
+          <p class="mx-auto mt-6 max-w-7xl text-center text-white" role="status">No hay fuentes disponibles</p>
+        } @else {
+          <section aria-label="Fuentes disponibles" [class.opacity-50]="loading()" class="mx-auto grid w-full max-w-7xl grid-cols-1 content-start gap-5 transition-opacity md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            @for (font of items(); track font.id) { <app-font-card [font]="font" [text]="previewText()" /> }
+          </section>
+        }
+      </div>
+
+      <nav aria-label="Paginación de fuentes" class="mt-auto flex shrink-0 items-center justify-center gap-4 py-3 text-sm text-white">
+        <button type="button" class="rounded-full border border-white/50 px-4 py-2 disabled:opacity-40" [disabled]="page() <= 0 || loading() || totalPages() <= 1" (click)="changePage(page() - 1)">Anterior</button>
+        <span>Página {{ page() + 1 }} de {{ totalPages() }}</span>
+        <button type="button" class="rounded-full border border-white/50 px-4 py-2 disabled:opacity-40" [disabled]="page() + 1 >= totalPages() || loading()" (click)="changePage(page() + 1)">Siguiente</button>
+      </nav>
+    </div>
   `,
 })
 export class FontsPage {
@@ -48,7 +53,7 @@ export class FontsPage {
   readonly error = signal('');
   readonly totalPages = signal(1);
   readonly searchControl = new FormControl('', { nonNullable: true });
-  readonly pageSize = 9;
+  readonly pageSize = 12;
 
   constructor() {
     this.searchControl.valueChanges.pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe((value) => {

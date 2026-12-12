@@ -15,8 +15,8 @@ describe('FontsPage', () => {
     page = TestBed.createComponent(FontsPage).componentInstance;
   });
 
-  it('carga nueve fuentes y debouncea la búsqueda reiniciando página', async () => {
-    expect(catalog.list).toHaveBeenCalledWith('', 0, 9);
+  it('carga doce fuentes y debouncea la búsqueda reiniciando página', async () => {
+    expect(catalog.list).toHaveBeenCalledWith('', 0, 12);
     vi.useFakeTimers();
     page.changePage(1);
     catalog.list.mockClear();
@@ -24,7 +24,7 @@ describe('FontsPage', () => {
     await vi.advanceTimersByTimeAsync(299);
     expect(catalog.list).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);
-    expect(catalog.list).toHaveBeenCalledWith('serif', 0, 9);
+    expect(catalog.list).toHaveBeenCalledWith('serif', 0, 12);
     expect(page.page()).toBe(0);
     vi.useRealTimers();
   });
@@ -34,7 +34,7 @@ describe('FontsPage', () => {
     page.previewText.set('conservado');
     page.searchControl.setValue('serif');
     page.changePage(1);
-    expect(catalog.list).toHaveBeenLastCalledWith('', 1, 9);
+    expect(catalog.list).toHaveBeenLastCalledWith('', 1, 12);
     expect(page.page()).toBe(1);
     expect(page.previewText()).toBe('conservado');
     expect(page.searchControl.value).toBe('serif');
@@ -64,5 +64,18 @@ describe('FontsPage', () => {
     page.load();
     page.changePage(1);
     expect(cancelled).toBe(true);
+  });
+  it('reserva la misma barra inferior con una o doce tarjetas', () => {
+    const fixture = TestBed.createComponent(FontsPage);
+    const renderedPage = fixture.componentInstance;
+    fixture.detectChanges();
+    const root = fixture.nativeElement.querySelector('div.flex.h-full');
+    const paginationClasses = root.querySelector('nav[aria-label="Paginación de fuentes"]').className;
+    renderedPage.items.set(Array.from({ length: 12 }, (_, id) => ({ ...item, id })));
+    fixture.detectChanges();
+    expect(root.querySelector('nav[aria-label="Paginación de fuentes"]').className).toBe(paginationClasses);
+    renderedPage.items.set([item]);
+    fixture.detectChanges();
+    expect(root.querySelector('nav[aria-label="Paginación de fuentes"]').className).toBe(paginationClasses);
   });
 });
