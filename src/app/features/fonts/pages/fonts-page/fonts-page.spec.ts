@@ -15,8 +15,8 @@ describe('FontsPage', () => {
     page = TestBed.createComponent(FontsPage).componentInstance;
   });
 
-  it('carga inicialmente doce fuentes y debouncea la búsqueda reiniciando página', async () => {
-    expect(catalog.list).toHaveBeenCalledWith('', 0, 12);
+  it('carga nueve fuentes y debouncea la búsqueda reiniciando página', async () => {
+    expect(catalog.list).toHaveBeenCalledWith('', 0, 9);
     vi.useFakeTimers();
     page.changePage(1);
     catalog.list.mockClear();
@@ -24,15 +24,20 @@ describe('FontsPage', () => {
     await vi.advanceTimersByTimeAsync(299);
     expect(catalog.list).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);
-    expect(catalog.list).toHaveBeenCalledWith('serif', 0, 12);
+    expect(catalog.list).toHaveBeenCalledWith('serif', 0, 9);
     expect(page.page()).toBe(0);
     vi.useRealTimers();
   });
 
   it('pagina en el servidor', () => {
     page.changePage(1);
-    expect(catalog.list).toHaveBeenLastCalledWith('', 1, 12);
+    page.previewText.set('conservado');
+    page.searchControl.setValue('serif');
+    page.changePage(1);
+    expect(catalog.list).toHaveBeenLastCalledWith('', 1, 9);
     expect(page.page()).toBe(1);
+    expect(page.previewText()).toBe('conservado');
+    expect(page.searchControl.value).toBe('serif');
     expect(page.totalPages()).toBe(2);
   });
 

@@ -7,6 +7,15 @@ export interface FontItem {
   precioDesde: number;
   previewUrl: string | null;
   totalVariantes: number;
+  variantes?: Variante[];
+}
+
+export interface Variante {
+  id: number;
+  peso: string;
+  grosor: number;
+  estilo: 'NORMAL' | 'ITALICA';
+  previewUrl: string | null;
 }
 
 export interface FontCatalogPage {

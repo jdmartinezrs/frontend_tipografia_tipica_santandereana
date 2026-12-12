@@ -16,8 +16,8 @@ describe('FontCard', () => {
     fixture.detectChanges();
     await Promise.resolve();
     fixture.detectChanges();
-    expect(load).toHaveBeenCalledWith('tt-fuente-demo', item.previewUrl);
-    expect(fixture.nativeElement.querySelector('span').style.fontFamily).toContain('tt-fuente-demo');
+    expect(load).toHaveBeenCalledWith('tt-fuente-demo-400-normal', item.previewUrl, 400, 'normal');
+    expect(fixture.nativeElement.querySelector('span').style.fontFamily).toContain('tt-fuente-demo-400-normal');
     expect(fixture.nativeElement.textContent).toContain('Mi texto');
   });
 

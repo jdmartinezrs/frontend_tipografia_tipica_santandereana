@@ -1,23 +1,20 @@
-<article
-  class="flex min-h-[7.5rem] w-full min-w-0 flex-col overflow-hidden rounded-xl bg-gradient-to-b from-[#fff176] to-[#ffd54f] shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
->
-  <div class="flex min-h-16 min-w-0 flex-1 items-center justify-center overflow-hidden px-3">
-    <span
-      class="block max-w-full truncate whitespace-nowrap text-4xl leading-none text-black"
-      [class.opacity-40]="!loaded() && !failed()"
-      [style.font-family]="fontFamily()"
-    >{{ preview() }}</span>
+<article class="flex h-[8.5rem] min-w-0 flex-col overflow-hidden rounded-xl bg-gradient-to-b from-[#fff176] to-[#ffd54f] shadow-md transition hover:-translate-y-0.5 hover:shadow-lg">
+  <div class="flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden px-3">
+    <span class="block max-w-full truncate whitespace-nowrap text-4xl leading-none text-black" [class.opacity-40]="loading() || (!loaded() && !failed())" [style.font-family]="fontFamily()" [style.font-weight]="fontWeight()" [style.font-style]="fontStyle()">{{ preview() }}</span>
   </div>
-
-  <footer class="flex min-w-0 items-end justify-between gap-3 px-3 pb-2 text-black">
-    <div class="min-w-0">
-      <p class="truncate text-[11px] font-semibold leading-tight" [title]="font().nombre">{{ font().nombre }}</p>
+  <footer class="flex min-w-0 items-center justify-between gap-2 bg-[#ffca28]/55 px-3 py-2 text-black">
+    <div class="min-w-0 flex-1">
+      <p class="line-clamp-2 text-[11px] font-semibold leading-tight" [title]="font().nombre">{{ font().nombre }}</p>
       <p class="truncate text-[10px] leading-tight" [title]="font().artista">{{ font().artista }}</p>
     </div>
-    <div class="shrink-0 text-right text-[10px] leading-tight">
-      @if (font().totalVariantes > 1) { <p>{{ font().totalVariantes }} pesos</p> }
-      <p>Desde ${{ priceLabel() }}</p>
-      @if (failed()) { <p class="font-semibold text-red-900" role="status">Sin vista previa</p> }
+    <div class="flex shrink-0 items-center gap-2">
+      <p class="text-[10px] leading-tight">Desde ${{ priceLabel() }}</p>
+      @if (variants().length > 1) {
+        <select class="w-16 rounded-full bg-white px-2 py-1 text-[9px] text-black outline-none" [attr.aria-label]="'Peso de ' + font().nombre" [value]="variants().indexOf(selected()!)" (change)="onVariantChange($event)">
+          @for (variant of variants(); track $index) { <option [value]="$index">{{ variantLabel(variant) }}</option> }
+        </select>
+      }
     </div>
   </footer>
+  @if (failed()) { <span class="sr-only" role="status">Sin vista previa</span> }
 </article>
