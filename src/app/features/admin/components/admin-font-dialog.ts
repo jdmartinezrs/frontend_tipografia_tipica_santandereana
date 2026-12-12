@@ -1,0 +1,213 @@
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { DialogRef, DIALOG_DATA } from '@angular/cdk/dialog';
+import { firstValueFrom } from 'rxjs';
+import { FormField } from '../../../shared/components/form-field/form-field';
+import { SelectField, SelectOption } from '../../../shared/components/select-field/select-field';
+import { AppButton } from '../../../shared/components/app-button/app-button';
+import { AdminFontsService } from '../admin-fonts.service';
+import { AdminFont, ArtistOption, CategoryOption, FontVariant, VariantUploadResult } from '../admin-fonts.models';
+
+export interface AdminFontDialogData { fontId?: number; }
+interface SelectedFile { file: File; price: FormControl<string>; }
+
+@Component({
+  selector: 'app-admin-font-dialog',
+  standalone: true,
+  imports: [ReactiveFormsModule, FormField, SelectField, AppButton],
+  template: `
+    <section role="dialog" aria-modal="true" aria-labelledby="admin-font-dialog-title" class="max-h-[92vh] w-[min(760px,calc(100vw-2rem))] overflow-y-auto rounded-3xl bg-gradient-to-b from-[#fff4c2] to-[#f4d982] p-6 font-sans text-[#2b1b3d] shadow-2xl sm:p-8">
+      <h2 id="admin-font-dialog-title" class="text-2xl font-bold">{{ isEdit ? 'Gestionar fuente' : 'Agregar nueva fuente' }}</h2>
+      @if (loading()) { <p class="mt-4" role="status">Cargando fuente…</p> }
+      @if (error()) { <p class="mt-4 rounded-xl bg-red-100 p-3 text-sm text-red-900" role="alert">{{ error() }}</p> }
+
+      @if (!isEdit && !fontId()) {
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <app-form-field id="font-name" label="Nombre de la fuente" [control]="name" placeholder="Nombre" />
+          @if (nameError()) { <p class="sm:col-span-2 -mt-3 text-sm text-red-800" role="alert">{{ nameError() }}</p> }
+          <app-select-field id="font-artist" label="Artista" [control]="artistId" [options]="artistOptions()" />
+          <app-select-field id="font-category" label="Categoría" [control]="categoryId" [options]="categoryOptions()" />
+          <app-form-field id="font-price" label="Precio por peso" [control]="price" placeholder="Precio" />
+          <app-form-field id="font-family-price" label="Precio familia completa (opcional)" [control]="familyPrice" placeholder="Precio" />
+        </div>
+        <label for="font-description" class="mt-4 block text-sm font-semibold">Descripción</label>
+        <textarea id="font-description" [formControl]="description" rows="3" class="mt-1 w-full rounded-[14px] bg-white p-3 text-[#2b2b2b] shadow-md focus:outline-2 focus:outline-[#2b1b3d]"></textarea>
+      } @else if (font()) {
+        <div class="mt-4 grid gap-3 rounded-2xl bg-white/60 p-4 sm:grid-cols-3">
+          <p><span class="font-semibold">Nombre:</span> {{ font()!.nombre }}</p>
+          <p><span class="font-semibold">Artista:</span> {{ artistName(font()!) }}</p>
+          <p><span class="font-semibold">Categoría:</span> {{ categoryName(font()!) }}</p>
+        </div>
+        <div class="mt-4 max-w-sm"><app-form-field id="edit-font-price" label="Precio por peso" [control]="price" placeholder="Precio" /></div>
+        <h3 class="mt-5 font-semibold">Pesos existentes</h3>
+        @if (!(font()!.variantes?.length)) { <p class="mt-2 text-sm">Esta fuente aún no tiene pesos.</p> }
+        @for (variant of font()!.variantes ?? []; track $index) {
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/70 px-4 py-3 text-sm">
+            <span>{{ variant.peso }} {{ variant.estilo ?? '' }} · {{ variant.precio ?? '—' }}</span>
+            <span>{{ variant.tienePreview ? 'Con vista previa' : 'Sin vista previa' }}</span>
+          </div>
+        }
+      }
+
+      @if (fontId() && results().length === 0) {
+        <label for="font-files" class="mt-5 block text-sm font-semibold">Archivos de fuente</label>
+        <div class="mt-2 rounded-2xl border-2 border-dashed border-[#2b1b3d]/40 bg-white/55 p-6 text-center" (dragover)="$event.preventDefault()" (drop)="onDrop($event)">
+          <input id="font-files" type="file" multiple accept=".ttf,.otf,.woff2" class="sr-only" [disabled]="uploading()" (change)="onFileInput($event)" />
+          <label for="font-files" class="cursor-pointer font-medium underline">Arrastra tus archivos aquí o haz clic para seleccionarlos</label>
+          <p class="mt-1 text-xs">TTF, OTF o WOFF2 · máximo 10 MB por archivo</p>
+        </div>
+        @if (fileError()) { <p class="mt-2 text-sm text-red-800" role="alert">{{ fileError() }}</p> }
+        @if (duplicateWarning()) { <p class="mt-2 text-sm text-amber-900" role="status">{{ duplicateWarning() }}</p> }
+        @for (entry of files(); track $index) {
+          <div class="mt-3 grid items-center gap-2 rounded-xl bg-white/70 p-3 sm:grid-cols-[1fr_130px_auto]">
+            <span class="min-w-0 break-all text-sm">{{ entry.file.name }} · {{ formatSize(entry.file.size) }}</span>
+            <input aria-label="Precio para {{ entry.file.name }}" [formControl]="entry.price" inputmode="decimal" class="h-10 rounded-lg border border-[#2b1b3d]/20 bg-white px-3" />
+            <button type="button" class="rounded-full px-3 py-2 text-sm underline disabled:opacity-50" [disabled]="uploading()" (click)="removeFile(entry)">Quitar</button>
+          </div>
+        }
+      }
+
+      @if (uploading()) { <p class="mt-4 font-semibold" role="status">Subiendo {{ progress() }}…</p> }
+      @if (results().length) {
+        <h3 class="mt-5 font-semibold">Resultado de la subida</h3>
+        @for (result of results(); track $index) {
+          <div class="mt-2 rounded-xl bg-white/70 p-3 text-sm">
+            <p class="font-semibold">{{ result.archivo }} · {{ result.estado }}</p>
+            <p>{{ result.peso ?? 'Peso no detectado' }} {{ result.estilo ?? '' }}{{ result.formato ? ' · ' + result.formato : '' }}</p>
+            @if (result.motivo) { <p class="text-red-800">{{ result.motivo }}</p> }
+            @if (result.aviso) { <p>{{ result.aviso }}</p> }
+            @if (!result.tienePreview) { <p class="text-amber-900">Sin vista previa disponible.</p> }
+          </div>
+        }
+      }
+      <div class="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <button type="button" class="rounded-full border border-[#2b1b3d]/25 bg-[#fff9e6] px-5 py-2.5 text-sm font-semibold" [disabled]="uploading()" (click)="close()">{{ results().length ? 'Cerrar' : 'Cancelar' }}</button>
+        @if (fontId() && results().length) {
+          @if (hasPublishableResult()) { <button type="button" class="rounded-full bg-[#2b1b3d] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50" [disabled]="uploading()" (click)="publish()">Publicar ahora</button> }
+        } @else {
+          <app-button [type]="'button'" [disabled]="uploading() || loading()" (click)="save()">{{ submitLabel() }}</app-button>
+        }
+      </div>
+    </section>
+  `,
+})
+export class AdminFontDialog implements OnInit {
+  private readonly service = inject(AdminFontsService);
+  private readonly data = inject<AdminFontDialogData>(DIALOG_DATA);
+  readonly dialogRef = inject<DialogRef<boolean>>(DialogRef);
+  readonly isEdit = !!this.data.fontId;
+  readonly fontId = signal<number | null>(this.data.fontId ?? null);
+  readonly font = signal<AdminFont | null>(null);
+  readonly loading = signal(false);
+  readonly uploading = signal(false);
+  readonly progress = signal('');
+  readonly error = signal('');
+  readonly nameError = signal('');
+  readonly fileError = signal('');
+  readonly duplicateWarning = signal('');
+  readonly files = signal<SelectedFile[]>([]);
+  readonly results = signal<VariantUploadResult[]>([]);
+  readonly artistOptions = signal<SelectOption[]>([]);
+  readonly categoryOptions = signal<SelectOption[]>([]);
+  readonly name = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(100)] });
+  readonly artistId = new FormControl('', { nonNullable: true, validators: [Validators.required] });
+  readonly categoryId = new FormControl('', { nonNullable: true, validators: [Validators.required] });
+  readonly price = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/), Validators.min(0.01)] });
+  readonly familyPrice = new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^\d+(\.\d{1,2})?$/), Validators.min(0.01)] });
+  readonly description = new FormControl('', { nonNullable: true });
+  private precioBase = 0;
+  private uploadFailed = false;
+
+  ngOnInit(): void {
+    this.service.listArtists().subscribe({ next: (items: ArtistOption[]) => this.artistOptions.set(items.map((item) => ({ value: String(item.id), label: item.nombre }))), error: (e) => this.setError(e) });
+    this.service.listCategories().subscribe({ next: (items: CategoryOption[]) => this.categoryOptions.set(items.map((item) => ({ value: String(item.id), label: item.nombre }))), error: (e) => this.setError(e) });
+    if (this.fontId()) {
+      this.loading.set(true);
+      this.service.get(this.fontId()!).subscribe({ next: (font) => { this.font.set(font); const savedPrice = font.variantes?.find((variant) => variant.precio != null)?.precio; if (savedPrice != null) { this.price.setValue(String(savedPrice)); this.precioBase = savedPrice; } this.loading.set(false); }, error: (e) => { this.setError(e); this.loading.set(false); } });
+    }
+  }
+
+  submitLabel(): string { return this.uploadFailed ? 'Reintentar subida' : this.fontId() ? 'Subir archivos' : 'Guardar y subir archivos'; }
+  artistName(font: AdminFont): string { return typeof font.artista === 'string' ? font.artista : font.artista?.nombre ?? font.artistaNombre ?? '—'; }
+  categoryName(font: AdminFont): string { return typeof font.categoria === 'string' ? font.categoria : font.categoria?.nombre ?? '—'; }
+  formatSize(size: number): string { return `${(size / 1024 / 1024).toFixed(2)} MB`; }
+  hasPublishableResult(): boolean { return this.results().some((r) => r.estado === 'CREADO' || r.estado === 'ACTUALIZADO'); }
+
+  onFileInput(event: Event): void { this.addFiles(Array.from((event.target as HTMLInputElement).files ?? [])); (event.target as HTMLInputElement).value = ''; }
+  onDrop(event: DragEvent): void { event.preventDefault(); if (!this.uploading()) this.addFiles(Array.from(event.dataTransfer?.files ?? [])); }
+  removeFile(entry: SelectedFile): void { this.files.update((items) => items.filter((item) => item !== entry)); }
+
+  private addFiles(incoming: File[]): void {
+    const valid: SelectedFile[] = [];
+    const invalid: string[] = [];
+    for (const file of incoming) {
+      const ext = file.name.toLowerCase().split('.').pop();
+      if (!['ttf', 'otf', 'woff2'].includes(ext ?? '')) { invalid.push(`${file.name}: formato no permitido`); continue; }
+      if (file.size > 10 * 1024 * 1024) { invalid.push(`${file.name}: supera 10 MB`); continue; }
+      valid.push({ file, price: new FormControl(String(this.price.value || this.precioBase || ''), { nonNullable: true, validators: [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/), Validators.min(0.01)] }) });
+    }
+    this.files.update((items) => [...items, ...valid]);
+    const names = this.files().map((item) => item.file.name.toLowerCase());
+    this.duplicateWarning.set(new Set(names).size !== names.length ? 'Hay archivos con el mismo nombre; revisa los precios individuales.' : '');
+    this.fileError.set(invalid.join('. '));
+  }
+
+  async save(): Promise<void> {
+    if (this.uploading()) return;
+    this.error.set(''); this.nameError.set('');
+    if (!this.fontId()) {
+      this.name.markAsTouched(); this.artistId.markAsTouched(); this.categoryId.markAsTouched(); this.price.markAsTouched(); this.familyPrice.markAsTouched();
+      if (this.name.invalid || this.artistId.invalid || this.categoryId.invalid || this.price.invalid || this.familyPrice.invalid) return;
+      this.precioBase = Number(this.price.value);
+      this.loading.set(true);
+      try {
+        const payload = { nombre: this.name.value.trim(), artistaId: Number(this.artistId.value), categoriaId: Number(this.categoryId.value), precioFamilia: this.familyPrice.value ? Number(this.familyPrice.value) : undefined, descripcion: this.description.value.trim() || undefined };
+        const created = await firstValueFrom(this.service.create(payload));
+        this.fontId.set(created.id);
+        this.font.set(created);
+      } catch (e) {
+        const message = this.serverMessage(e);
+        if ((e as { status?: number })?.status === 409) this.nameError.set('Ya existe una fuente con ese nombre');
+        else this.error.set(message);
+        this.loading.set(false); return;
+      }
+      this.loading.set(false);
+    }
+    await this.upload();
+  }
+
+  private async upload(): Promise<void> {
+    const selected = this.files();
+    if (this.isEdit && this.price.invalid) { this.price.markAsTouched(); return; }
+    if (!selected.length || selected.some((item) => item.price.invalid)) { selected.forEach((item) => item.price.markAsTouched()); if (!selected.length) this.fileError.set('Selecciona al menos un archivo de fuente.'); return; }
+    this.uploading.set(true); this.error.set('');
+    const uploaded: VariantUploadResult[] = [];
+    try {
+      for (let start = 0; start < selected.length; start += 3) {
+        const batch = selected.slice(start, start + 3);
+        this.progress.set(`${Math.min(start + batch.length, selected.length)} de ${selected.length} archivos`);
+        const basePrice = this.precioBase || Number(this.price.value);
+        const perFile: Record<string, number> = {};
+        for (const item of batch) if (Number(item.price.value) !== basePrice) perFile[item.file.name] = Number(item.price.value);
+        const response = await firstValueFrom(this.service.uploadVariants(this.fontId()!, batch.map((item) => item.file), basePrice, Object.keys(perFile).length ? perFile : undefined));
+        uploaded.push(...(Array.isArray(response) ? response : response.resultados ?? []));
+      }
+      this.uploadFailed = false;
+      this.results.set(uploaded);
+      this.files.set([]);
+    } catch (e) { this.uploadFailed = true; this.error.set(this.serverMessage(e)); }
+    finally { this.uploading.set(false); this.progress.set(''); }
+  }
+
+  async publish(): Promise<void> {
+    if (!this.fontId() || !this.hasPublishableResult() || this.uploading()) return;
+    this.uploading.set(true);
+    try { await firstValueFrom(this.service.setStatus(this.fontId()!, 'PUBLICADA')); this.dialogRef.close(true); }
+    catch (e) { this.error.set(this.serverMessage(e)); }
+    finally { this.uploading.set(false); }
+  }
+
+  close(): void { this.dialogRef.close(!!this.fontId()); }
+  private serverMessage(error: unknown): string { return (error as { error?: { message?: string }; message?: string })?.error?.message ?? (error as { message?: string })?.message ?? 'No se pudo completar la operación.'; }
+  private setError(error: unknown): void { this.error.set(this.serverMessage(error)); }
+}

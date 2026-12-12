@@ -6,125 +6,172 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 
 ```
 .
-├── .editorconfig
-├── .gitignore
-├── .postcssrc.json
-├── .prettierrc
-├── .vscode/
-│   ├── extensions.json
-│   ├── launch.json
-│   └── tasks.json
-├── angular.json
-├── package.json
-├── package-lock.json
-├── public/
-│   ├── favicon.ico
-│   └── images/
-│       ├── backgrounds/
-│       │   ├── asidebackground.png
-│       │   ├── auth-bg.png
-│       │   └── sidebarbackground.png
-│       ├── brand/
-│       │   ├── asideLogo.png
-│       │   └── logo-auth.png
-│       └── icons/
-├── src/
-│   ├── app/
-│   │   ├── core/
-│   │   │   ├── guards/
-│   │   │   ├── interceptors/
-│   │   │   │   └── auth.interceptor.ts
-│   │   │   └── services/
-│   │   ├── features/
-│   │   │   ├── artists/
-│   │   │   │   ├── artists.routes.ts
-│   │   │   │   ├── components/
-│   │   │   │   ├── models/
-│   │   │   │   ├── pages/
-│   │   │   │   └── services/
-│   │   │   ├── auth/
-│   │   │   │   ├── auth.routes.ts
-│   │   │   │   ├── components/
-│   │   │   │   │   ├── auth-card/
-│   │   │   │   │   │   └── auth-card.ts
-│   │   │   │   │   ├── login-form/
-│   │   │   │   │   │   ├── login-form.html
-│   │   │   │   │   │   └── login-form.ts
-│   │   │   │   │   ├── logout-confirm-dialog/
-│   │   │   │   │   │   └── logout-confirm-dialog.ts
-│   │   │   │   │   └── register-form/
-│   │   │   │   │       ├── register-form.html
-│   │   │   │   │       └── register-form.ts
-│   │   │   │   ├── models/
-│   │   │   │   ├── pages/
-│   │   │   │   │   ├── login-page/
-│   │   │   │   │   │   └── login-page.ts
-│   │   │   │   │   └── register-page/
-│   │   │   │   │       └── register-page.ts
-│   │   │   │   └── services/
-│   │   │   │       ├── auth.service.ts
-│   │   │   │       ├── locations.service.ts
-│   │   │   │       └── registration.service.ts
-│   │   │   ├── cart/
-│   │   │   │   ├── cart.routes.ts
-│   │   │   │   ├── components/
-│   │   │   │   ├── models/
-│   │   │   │   ├── pages/
-│   │   │   │   └── services/
-│   │   │   └── fonts/
-│   │   │       ├── fonts.routes.ts
-│   │   │       ├── components/
-│   │   │       ├── models/
-│   │   │       ├── pages/
-│   │   │       │   └── fonts-page/
-│   │   │       │       └── fonts-page.ts
-│   │   │       └── services/
-│   │   ├── layouts/
-│   │   │   ├── auth-layout/
-│   │   │   │   ├── auth-layout.html
-│   │   │   │   ├── auth-layout.ts
-│   │   │   │   └── auth-navbar/
-│   │   │   │       ├── auth-navbar.html
-│   │   │   │       └── auth-navbar.ts
-│   │   │   └── main-layouts/
-│   │   │       ├── main-header/
-│   │   │       │   ├── main-header.html
-│   │   │       │   └── main-header.ts
-│   │   │       ├── main-layout.html
-│   │   │       ├── main-layout.ts
-│   │   │       └── main-sidebar/
-│   │   │           ├── main-sidebar.html
-│   │   │           └── main-sidebar.ts
-│   │   ├── shared/
-│   │   │   ├── components/
-│   │   │   │   ├── app-button/
-│   │   │   │   │   └── app-button.ts
-│   │   │   │   ├── form-field/
-│   │   │   │   │   ├── form-field.html
-│   │   │   │   │   └── form-field.ts
-│   │   │   │   └── select-field/
-│   │   │   │       ├── select-field.html
-│   │   │   │       └── select-field.ts
-│   │   │   ├── directives/
-│   │   │   ├── pipes/
-│   │   │   ├── utils/
-│   │   │   │   └── form-errors.ts
-│   │   │   ├── app.config.ts
-│   │   │   ├── app.css
-│   │   │   ├── app.html
-│   │   │   ├── app.routes.ts
-│   │   │   ├── app.spec.ts
-│   │   │   └── app.ts
-│   │   ├── environments/
-│   │   │   ├── environment.development.ts
-│   │   │   └── environment.ts
-│   │   ├── index.html
-│   │   ├── main.ts
-│   │   └── styles.css
-├── tsconfig.app.json
-├── tsconfig.json
-├── tsconfig.spec.json
-└── README.md
+|-- .codex/
+|-- .vscode/
+|   |-- extensions.json
+|   |-- launch.json
+|   `-- tasks.json
+|-- public/
+|   |-- images/
+|   |   |-- backgrounds/
+|   |   |   |-- .gitkeep
+|   |   |   |-- asidebackground.png
+|   |   |   |-- auth-bg.png
+|   |   |   `-- sidebarbackground.png
+|   |   |-- brand/
+|   |   |   |-- .gitkeep
+|   |   |   |-- asideLogo.png
+|   |   |   `-- logo-auth.png
+|   |   `-- icons/
+|   |       `-- .gitkeep
+|   `-- favicon.ico
+|-- src/
+|   |-- app/
+|   |   |-- core/
+|   |   |   |-- guards/
+|   |   |   |   |-- .gitkeep
+|   |   |   |   |-- auth.guard.spec.ts
+|   |   |   |   |-- auth.guard.ts
+|   |   |   |   |-- default-route.guard.ts
+|   |   |   |   |-- role.guard.spec.ts
+|   |   |   |   |-- role.guard.ts
+|   |   |   |   `-- role-routing.ts
+|   |   |   |-- interceptors/
+|   |   |   |   |-- .gitkeep
+|   |   |   |   `-- auth.interceptor.ts
+|   |   |   |-- pages/
+|   |   |   |   `-- route-redirect-page.ts
+|   |   |   `-- services/
+|   |   |       `-- .gitkeep
+|   |   |-- features/
+|   |   |   |-- admin/
+|   |   |   |   `-- pages/
+|   |   |   |       |-- artists-page.ts
+|   |   |   |       |-- dashboard-page.ts
+|   |   |   |       |-- fonts-page.ts
+|   |   |   |       `-- my-fonts-page.ts
+|   |   |   |-- artists/
+|   |   |   |   |-- components/
+|   |   |   |   |   `-- .gitkeep
+|   |   |   |   |-- models/
+|   |   |   |   |   `-- .gitkeep
+|   |   |   |   |-- pages/
+|   |   |   |   |   `-- .gitkeep
+|   |   |   |   |-- services/
+|   |   |   |   |   `-- .gitkeep
+|   |   |   |   `-- artists.routes.ts
+|   |   |   |-- auth/
+|   |   |   |   |-- components/
+|   |   |   |   |   |-- auth-card/
+|   |   |   |   |   |   `-- auth-card.ts
+|   |   |   |   |   |-- login-form/
+|   |   |   |   |   |   |-- login-form.html
+|   |   |   |   |   |   `-- login-form.ts
+|   |   |   |   |   |-- logout-confirm-dialog/
+|   |   |   |   |   |   `-- logout-confirm-dialog.ts
+|   |   |   |   |   |-- register-form/
+|   |   |   |   |   |   |-- register-form.html
+|   |   |   |   |   |   `-- register-form.ts
+|   |   |   |   |   `-- .gitkeep
+|   |   |   |   |-- models/
+|   |   |   |   |   `-- .gitkeep
+|   |   |   |   |-- pages/
+|   |   |   |   |   |-- login-page/
+|   |   |   |   |   |   |-- login-page.spec.ts
+|   |   |   |   |   |   `-- login-page.ts
+|   |   |   |   |   |-- register-page/
+|   |   |   |   |   |   `-- register-page.ts
+|   |   |   |   |   `-- .gitkeep
+|   |   |   |   |-- services/
+|   |   |   |   |   |-- .gitkeep
+|   |   |   |   |   |-- auth.service.ts
+|   |   |   |   |   |-- locations.service.ts
+|   |   |   |   |   `-- registration.service.ts
+|   |   |   |   `-- auth.routes.ts
+|   |   |   |-- cart/
+|   |   |   |   |-- components/
+|   |   |   |   |   `-- .gitkeep
+|   |   |   |   |-- models/
+|   |   |   |   |   `-- .gitkeep
+|   |   |   |   |-- pages/
+|   |   |   |   |   `-- .gitkeep
+|   |   |   |   |-- services/
+|   |   |   |   |   `-- .gitkeep
+|   |   |   |   `-- cart.routes.ts
+|   |   |   `-- fonts/
+|   |   |       |-- components/
+|   |   |       |   |-- font-card/
+|   |   |       |   |   |-- font-card.html
+|   |   |       |   |   `-- font-card.ts
+|   |   |       |   `-- .gitkeep
+|   |   |       |-- models/
+|   |   |       |   |-- .gitkeep
+|   |   |       |   `-- font-item.ts
+|   |   |       |-- pages/
+|   |   |       |   |-- fonts-page/
+|   |   |       |   |   `-- fonts-page.ts
+|   |   |       |   `-- .gitkeep
+|   |   |       |-- services/
+|   |   |       |   `-- .gitkeep
+|   |   |       `-- fonts.routes.ts
+|   |   |-- layouts/
+|   |   |   |-- auth-layout/
+|   |   |   |   |-- auth-navbar/
+|   |   |   |   |   |-- auth-navbar.html
+|   |   |   |   |   `-- auth-navbar.ts
+|   |   |   |   |-- auth-layout.html
+|   |   |   |   `-- auth-layout.ts
+|   |   |   `-- main-layouts/
+|   |   |       |-- main-header/
+|   |   |       |   |-- main-header.html
+|   |   |       |   `-- main-header.ts
+|   |   |       |-- main-sidebar/
+|   |   |       |   |-- main-sidebar.html
+|   |   |       |   |-- main-sidebar.spec.ts
+|   |   |       |   `-- main-sidebar.ts
+|   |   |       |-- main-layout.html
+|   |   |       `-- main-layout.ts
+|   |   |-- shared/
+|   |   |   |-- components/
+|   |   |   |   |-- app-button/
+|   |   |   |   |   `-- app-button.ts
+|   |   |   |   |-- form-field/
+|   |   |   |   |   |-- form-field.html
+|   |   |   |   |   `-- form-field.ts
+|   |   |   |   |-- select-field/
+|   |   |   |   |   |-- select-field.html
+|   |   |   |   |   `-- select-field.ts
+|   |   |   |   `-- .gitkeep
+|   |   |   |-- directives/
+|   |   |   |   `-- .gitkeep
+|   |   |   |-- pipes/
+|   |   |   |   `-- .gitkeep
+|   |   |   `-- utils/
+|   |   |       `-- form-errors.ts
+|   |   |-- app.config.ts
+|   |   |-- app.css
+|   |   |-- app.html
+|   |   |-- app.routes.spec.ts
+|   |   |-- app.routes.ts
+|   |   |-- app.spec.ts
+|   |   `-- app.ts
+|   |-- environments/
+|   |   |-- environment.development.ts
+|   |   `-- environment.ts
+|   |-- index.html
+|   |-- main.ts
+|   `-- styles.css
+|-- .editorconfig
+|-- .gitignore
+|-- .postcssrc.json
+|-- .prettierrc
+|-- angular.json
+|-- package.json
+|-- package-lock.json
+|-- README.md
+|-- tsconfig.app.json
+|-- tsconfig.json
+`-- tsconfig.spec.json
 ```
 ## Development server
 
