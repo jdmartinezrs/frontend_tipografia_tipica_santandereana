@@ -27,7 +27,7 @@ import { FontItem } from '../../models/font-item';
         } @else if (!loading() && items().length === 0) {
           <p class="mx-auto mt-6 max-w-7xl text-center text-white" role="status">No hay fuentes disponibles</p>
         } @else {
-          <section aria-label="Fuentes disponibles" [class.opacity-50]="loading()" class="mx-auto grid w-full max-w-7xl grid-cols-1 content-start gap-5 transition-opacity md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <section aria-label="Fuentes disponibles" [class.opacity-50]="loading()" class="mx-auto mt-12 grid w-full max-w-7xl grid-cols-1 content-start gap-5 transition-opacity md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             @for (font of items(); track font.id) { <app-font-card [font]="font" [text]="previewText()" /> }
           </section>
         }
