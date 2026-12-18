@@ -13,5 +13,17 @@ export const AUTH_ROUTES: Routes = [
     loadComponent: () =>
       import('./pages/register-page/register-page').then((m) => m.RegisterPage),
   },
+  {
+    path: 'olvide-password',
+    title: 'Recuperar contraseña | Tipografía Típica',
+    loadComponent: () =>
+      import('./pages/forgot-password-page/forgot-password-page').then((m) => m.ForgotPasswordPage),
+  },
+  {
+    path: 'restablecer-password',
+    title: 'Nueva contraseña | Tipografía Típica',
+    loadComponent: () =>
+      import('./pages/reset-password-page/reset-password-page').then((m) => m.ResetPasswordPage),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'login' },
 ];
