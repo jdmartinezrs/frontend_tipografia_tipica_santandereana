@@ -22,6 +22,12 @@ export interface CiudadUsuario {
   nombre: string;
 }
 
+export interface UbicacionUsuario {
+  pais: { iso2: string; nombre: string; indicativo: string | null };
+  departamento: { iso: string; nombre: string };
+  ciudad: { id: number; nombre: string };
+}
+
 // DTO de GET /api/usuarios/me. El rol se obtiene siempre del backend.
 export interface Usuario {
   usuarioId: number;
@@ -37,6 +43,7 @@ export interface Usuario {
   intentosFallidos: number;
   bloqueadoHasta: string | null;
   fechaRegistro: string;
+  ubicacion?: UbicacionUsuario | null;
 }
 
 const ACCESS_TOKEN_KEY = 'accessToken';

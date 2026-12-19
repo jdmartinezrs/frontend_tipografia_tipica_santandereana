@@ -30,6 +30,7 @@ export const routes: Routes = [
           { path: 'artistas', loadChildren: () => import('./features/artists/artists.routes').then((m) => m.ARTISTS_ROUTES) },
           { path: 'carrito', loadChildren: () => import('./features/cart/cart.routes').then((m) => m.CART_ROUTES) },
           { path: 'mis-fuentes', loadComponent: () => import('./features/admin/pages/my-fonts-page').then((m) => m.MyFontsPage) },
+          { path: 'settings', title: 'Settings | Tipografía Típica', loadComponent: () => import('./features/settings/pages/settings-page/settings-page').then((m) => m.SettingsPage) },
         ],
       },
       {
