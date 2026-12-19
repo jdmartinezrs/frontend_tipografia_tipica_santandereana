@@ -10,14 +10,34 @@
       autocomplete="username" [control]="form.controls.username" />
   </div>
 
-  <div class="flex flex-col gap-1.5">
-    <label for="phone" class="text-sm font-semibold text-[#2a1a05]">Teléfono</label>
-    <div class="flex items-start gap-2.5">
-      <app-select-field class="block w-32 shrink-0" id="dialCode" ariaLabel="Indicativo del país"
-        [control]="form.controls.dialCode" [options]="dialOptions" />
-      <app-form-field class="block min-w-0 flex-1" id="phone" type="tel"
-        placeholder="300 000 0000" autocomplete="tel-national" [control]="form.controls.phone" />
+  <fieldset class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <legend class="mb-1.5 text-sm font-semibold text-[#2a1a05]">Ubicación</legend>
+    <app-select-field id="pais" ariaLabel="País" placeholder="País" [control]="form.controls.pais" [options]="cascade.paises()" />
+    <app-select-field id="departamento" ariaLabel="Departamento o estado" placeholder="Departamento" [control]="form.controls.departamento" [options]="cascade.departamentos()" />
+    <app-select-field id="ciudad" ariaLabel="Ciudad" placeholder="Ciudad" [control]="form.controls.ciudad" [options]="cascade.ciudades()" />
+    @if (cascade.loading()) {
+      <p role="status" class="text-xs text-[#2a1a05] sm:col-span-3">Cargando ubicaciones…</p>
+    }
+    @if (cascade.error()) {
+      <p role="alert" class="text-xs font-medium text-[#7a1f1f] sm:col-span-3">
+        {{ cascade.error() }}
+        <button type="button" class="ml-1 font-semibold underline" (click)="cascade.load()">Reintentar</button>
+      </p>
+    }
+  </fieldset>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="flex flex-col gap-1.5">
+      <label for="phone" class="text-sm font-semibold text-[#2a1a05]">Teléfono</label>
+      <div class="flex items-start gap-2">
+        <app-select-field class="block w-28 shrink-0" id="dialCode" ariaLabel="Indicativo del país"
+          [control]="form.controls.dialCode" [options]="dialOptions()" />
+        <app-form-field class="block min-w-0 flex-1" id="phone" type="tel"
+          placeholder="300 000 0000" autocomplete="tel-national" [control]="form.controls.phone" />
+      </div>
     </div>
+    <app-select-field id="tipoCliente" label="Tipo de cliente" placeholder="Selecciona el tipo"
+      [control]="form.controls.tipoCliente" [options]="tiposCliente" />
   </div>
 
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">

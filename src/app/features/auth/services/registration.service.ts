@@ -9,6 +9,8 @@ export interface RegisterRequest {
   email: string;
   password: string;
   telefono?: string;
+  tipoCliente: 'PERSONA' | 'EMPRESA' | 'AGENCIA';
+  ubicacion: { paisIso2: string; departamentoIso: string; ciudadId: number };
 }
 
 @Injectable({ providedIn: 'root' })

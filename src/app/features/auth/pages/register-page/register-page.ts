@@ -43,15 +43,16 @@ export class RegisterPage {
       email: value.email.trim(),
       password: value.password,
       ...(phone ? { telefono: phone } : {}),
+      tipoCliente: value.tipoCliente as 'PERSONA' | 'EMPRESA' | 'AGENCIA',
+      ubicacion: { paisIso2: value.pais, departamentoIso: value.departamento, ciudadId: Number(value.ciudad) },
     }).subscribe({
       next: () => {
         this.success.set(true);
         this.submitting.set(false);
       },
       error: (error: HttpErrorResponse) => {
-        const message = error.error && typeof error.error === 'object' && 'message' in error.error
-          ? error.error.message
-          : null;
+        const body = error.error && typeof error.error === 'object' ? error.error as Record<string, unknown> : null;
+        const message = body ? (body['mensaje'] ?? body['message']) : null;
         this.error.set(typeof message === 'string' && message.trim()
           ? message
           : 'No fue posible crear la cuenta. Verifica tus datos e inténtalo de nuevo.');

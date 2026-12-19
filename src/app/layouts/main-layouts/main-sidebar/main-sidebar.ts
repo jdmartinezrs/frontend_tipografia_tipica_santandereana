@@ -9,6 +9,7 @@ import { AuthService } from '../../../features/auth/services/auth.service';
 })
 export class MainSidebar {
   private readonly auth = inject(AuthService);
+  readonly isCliente = computed(() => this.auth.currentUser()?.rol === 'CLIENTE');
   readonly links = computed(() => {
     const rol = this.auth.currentUser()?.rol;
     if (rol === 'CLIENTE') return [
