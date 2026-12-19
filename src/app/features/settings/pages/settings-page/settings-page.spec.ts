@@ -5,7 +5,7 @@ import { of, throwError } from 'rxjs';
 import { AuthService, Usuario } from '../../../auth/services/auth.service';
 import { ProfileService } from '../../services/profile.service';
 import { UbicacionesService } from '../../services/ubicaciones.service';
-import { SettingsPage } from './settings-page';
+import { AVISO_MS, SettingsPage } from './settings-page';
 
 describe('SettingsPage (RF-04)', () => {
   const user: Usuario = {
@@ -81,6 +81,19 @@ describe('SettingsPage (RF-04)', () => {
     page.form.controls.ciudad.setValue('20770');
     page.save();
     expect(profile.update).toHaveBeenCalledWith({ ubicacion: { paisIso2: 'CO', departamentoIso: 'SAN', ciudadId: 20770 } });
+  });
+
+  it('el aviso de éxito desaparece solo a los pocos segundos', () => {
+    vi.useFakeTimers();
+    try {
+      const { page } = create();
+      page.edit();
+      page.form.controls.nombre.setValue('Otra');
+      page.save();
+      expect(page.success()).toContain('actualizó');
+      vi.advanceTimersByTime(AVISO_MS);
+      expect(page.success()).toBe('');
+    } finally { vi.useRealTimers(); }
   });
 
   it('sin cambios no llama al backend', () => {

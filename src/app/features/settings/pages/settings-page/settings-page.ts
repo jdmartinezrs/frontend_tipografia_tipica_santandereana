@@ -9,6 +9,10 @@ import { AuthService, Usuario } from '../../../auth/services/auth.service';
 import { apiErrorMessage } from '../../../auth/services/password-recovery.service';
 import { ProfileService, ProfileUpdateRequest, TipoCliente } from '../../services/profile.service';
 import { UbicacionesService } from '../../services/ubicaciones.service';
+import { UbicacionCascade } from '../../ubicacion-cascade';
+
+/** Tiempo que el aviso de éxito permanece visible. */
+export const AVISO_MS = 2800;
 
 export const TIPOS_CLIENTE: SelectOption[] = [
   { value: 'PERSONA', label: 'Persona' },
@@ -32,13 +36,18 @@ export function ubicacionCompleta(group: AbstractControl): ValidationErrors | nu
 @Component({
   selector: 'app-settings-page',
   imports: [ReactiveFormsModule, FormField, SelectField, AppButton],
+  styles: [`
+    .aviso { animation: aviso-entra 200ms ease-out, aviso-sale 400ms ease-in 2.4s forwards; }
+    @keyframes aviso-entra { from { opacity: 0; transform: translateY(-6px); } }
+    @keyframes aviso-sale { to { opacity: 0; transform: translateY(-6px); } }
+  `],
   template: `
     <div class="mx-auto w-full max-w-3xl pb-10">
-      <h1 class="text-2xl font-bold text-brand-yellow">Settings</h1>
+      <h1 class="text-2xl font-bold text-brand-yellow">Configuración</h1>
       <p class="mb-6 text-sm text-white/80">Consulta y actualiza la información de tu perfil.</p>
 
       @if (success()) {
-        <p role="status" class="mb-4 rounded-xl bg-emerald-100 px-4 py-3 text-sm font-semibold text-emerald-900">{{ success() }}</p>
+        <p role="status" class="aviso mb-4 rounded-xl bg-[#FFF1A8] px-4 py-3 text-sm font-semibold text-[#2a1a05] shadow-md">{{ success() }}</p>
       }
 
       <section class="rounded-[36px] bg-gradient-to-b from-[#FFD556] via-[#E9BC45] to-[#D4A53A] px-8 py-8 text-[#2a1a05] shadow-2xl sm:px-10">
@@ -124,11 +133,8 @@ export class SettingsPage {
   readonly saving = signal(false);
   readonly error = signal('');
   readonly success = signal('');
-  readonly paises = signal<SelectOption[]>([]);
-  readonly departamentos = signal<SelectOption[]>([]);
-  readonly ciudades = signal<SelectOption[]>([]);
-  readonly locationLoading = signal(false);
-  readonly locationError = signal('');
+  /** El aviso se lee unos segundos y se va solo (la animación lo desvanece justo antes). */
+  private avisoTimer?: ReturnType<typeof setTimeout>;
   readonly emailChanged = signal(false);
 
   readonly fullName = computed(() => [this.user()?.nombre, this.user()?.apellidos].filter(Boolean).join(' '));
@@ -151,19 +157,17 @@ export class SettingsPage {
     passwordActual: [''],
   }, { validators: ubicacionCompleta });
 
+  // RN-6: cascada país → departamento → ciudad compartida con el registro.
+  readonly cascade = new UbicacionCascade(this.ubicaciones, this.form.controls, this.destroyRef);
+  readonly paises = this.cascade.paises;
+  readonly departamentos = this.cascade.departamentos;
+  readonly ciudades = this.cascade.ciudades;
+  readonly locationLoading = this.cascade.loading;
+  readonly locationError = this.cascade.error;
+
   constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.avisoTimer));
     const c = this.form.controls;
-    // RN-6: al cambiar un nivel se vacían y recargan los dependientes.
-    c.pais.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((pais) => {
-      c.departamento.reset(''); c.ciudad.reset('');
-      this.departamentos.set([]); this.ciudades.set([]);
-      c.ciudad.disable({ emitEvent: false });
-      if (pais) this.loadDepartamentos(pais); else c.departamento.disable({ emitEvent: false });
-    });
-    c.departamento.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((dep) => {
-      c.ciudad.reset(''); this.ciudades.set([]);
-      if (dep && c.pais.value) this.loadCiudades(c.pais.value, dep); else c.ciudad.disable({ emitEvent: false });
-    });
     c.email.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((email) => {
       const changed = email.trim().toLowerCase() !== (this.user()?.email ?? '').toLowerCase();
       this.emailChanged.set(changed);
@@ -185,6 +189,8 @@ export class SettingsPage {
     this.emailChanged.set(false);
     this.form.controls.passwordActual.clearValidators();
     this.mode.set('edit');
+    this.form.controls.departamento.disable({ emitEvent: false });
+    this.form.controls.ciudad.disable({ emitEvent: false });
     this.loadInitialLocation(u);
   }
 
@@ -214,7 +220,7 @@ export class SettingsPage {
     if (Object.keys(changes).length === 0) {
       this.error.set('');
       this.mode.set('view');
-      this.success.set('No hiciste cambios en tu perfil.');
+      this.avisar('No hiciste cambios en tu perfil.');
       return;
     }
     this.saving.set(true);
@@ -224,7 +230,7 @@ export class SettingsPage {
         this.auth.currentUser.set(updated);
         this.saving.set(false);
         this.mode.set('view');
-        this.success.set('Tu perfil se actualizó correctamente.');
+        this.avisar('Tu perfil se actualizó correctamente.');
       },
       error: (e: HttpErrorResponse) => {
         this.saving.set(false);
@@ -261,62 +267,15 @@ export class SettingsPage {
     c.markAsTouched();
   }
 
+  private avisar(mensaje: string) {
+    clearTimeout(this.avisoTimer);
+    this.success.set(mensaje);
+    this.avisoTimer = setTimeout(() => this.success.set(''), AVISO_MS);
+  }
+
   private loadInitialLocation(u: Usuario) {
-    const c = this.form.controls;
     const ub = u.ubicacion;
-    this.locationError.set('');
-    this.locationLoading.set(true);
-    this.ubicaciones.paises().subscribe({
-      next: (paises) => {
-        this.paises.set(paises.map((p) => ({ value: p.iso2, label: p.nombre })));
-        this.locationLoading.set(false);
-        if (!ub) {
-          c.pais.setValue('', { emitEvent: false });
-          return;
-        }
-        // Precarga sin disparar el reinicio en cascada.
-        c.pais.setValue(ub.pais.iso2, { emitEvent: false });
-        this.loadDepartamentos(ub.pais.iso2, ub.departamento.iso, () =>
-          this.loadCiudades(ub.pais.iso2, ub.departamento.iso, String(ub.ciudad.id)));
-      },
-      error: (e: HttpErrorResponse) => this.failLocations(e),
-    });
-  }
-
-  private loadDepartamentos(pais: string, selected?: string, then?: () => void) {
-    const c = this.form.controls;
-    this.locationLoading.set(true);
-    this.ubicaciones.departamentos(pais).subscribe({
-      next: (deps) => {
-        if (c.pais.value !== pais) return;                     // respuesta tardía de un país anterior
-        this.departamentos.set(deps.map((d) => ({ value: d.iso, label: d.nombre })));
-        c.departamento.enable({ emitEvent: false });
-        if (selected) c.departamento.setValue(selected, { emitEvent: false });
-        this.locationLoading.set(false);
-        then?.();
-      },
-      error: (e: HttpErrorResponse) => this.failLocations(e),
-    });
-  }
-
-  private loadCiudades(pais: string, departamento: string, selected?: string) {
-    const c = this.form.controls;
-    this.locationLoading.set(true);
-    this.ubicaciones.ciudades(pais, departamento).subscribe({
-      next: (ciudades) => {
-        if (c.departamento.value !== departamento) return;
-        this.ciudades.set(ciudades.map((x) => ({ value: String(x.id), label: x.nombre })));
-        c.ciudad.enable({ emitEvent: false });
-        if (selected) c.ciudad.setValue(selected, { emitEvent: false });
-        this.form.updateValueAndValidity({ emitEvent: false });
-        this.locationLoading.set(false);
-      },
-      error: (e: HttpErrorResponse) => this.failLocations(e),
-    });
-  }
-
-  private failLocations(e: HttpErrorResponse) {
-    this.locationLoading.set(false);
-    this.locationError.set(apiErrorMessage(e, 'No se pudieron cargar las ubicaciones.'));
+    this.form.controls.pais.setValue(ub ? ub.pais.iso2 : '', { emitEvent: false });
+    this.cascade.load(ub ? { pais: ub.pais.iso2, departamento: ub.departamento.iso, ciudad: String(ub.ciudad.id) } : null);
   }
 }
