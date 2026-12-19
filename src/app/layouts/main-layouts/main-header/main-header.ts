@@ -1,11 +1,13 @@
 import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { UserAvatar } from '../../../shared/components/user-avatar/user-avatar';
 import { Dialog } from '@angular/cdk/dialog';
 import { AuthService } from '../../../features/auth/services/auth.service';
 import { LogoutConfirmDialog } from '../../../features/auth/components/logout-confirm-dialog/logout-confirm-dialog';
 
 @Component({
   selector: 'app-main-header',
+  imports: [RouterLink, UserAvatar],
   templateUrl: './main-header.html',
 })
 export class MainHeader {

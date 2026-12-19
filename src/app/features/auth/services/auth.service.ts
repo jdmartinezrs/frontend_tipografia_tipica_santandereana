@@ -44,6 +44,8 @@ export interface Usuario {
   bloqueadoHasta: string | null;
   fechaRegistro: string;
   ubicacion?: UbicacionUsuario | null;
+  /** RF-05 · URL pública de la foto de perfil, o null. */
+  fotoUrl?: string | null;
 }
 
 const ACCESS_TOKEN_KEY = 'accessToken';
