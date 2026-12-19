@@ -10,6 +10,7 @@ import { apiErrorMessage } from '../../../auth/services/password-recovery.servic
 import { ProfileService, ProfileUpdateRequest, TipoCliente } from '../../services/profile.service';
 import { UbicacionesService } from '../../services/ubicaciones.service';
 import { UbicacionCascade } from '../../ubicacion-cascade';
+import { ProfilePhoto } from '../../components/profile-photo/profile-photo';
 
 /** Tiempo que el aviso de éxito permanece visible. */
 export const AVISO_MS = 2800;
@@ -35,7 +36,7 @@ export function ubicacionCompleta(group: AbstractControl): ValidationErrors | nu
 
 @Component({
   selector: 'app-settings-page',
-  imports: [ReactiveFormsModule, FormField, SelectField, AppButton],
+  imports: [ReactiveFormsModule, FormField, SelectField, AppButton, ProfilePhoto],
   styles: [`
     .aviso { animation: aviso-entra 200ms ease-out, aviso-sale 400ms ease-in 2.4s forwards; }
     @keyframes aviso-entra { from { opacity: 0; transform: translateY(-6px); } }
@@ -57,6 +58,9 @@ export function ubicacionCompleta(group: AbstractControl): ValidationErrors | nu
           <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
             <h2 class="text-xl font-bold">Mi perfil</h2>
             <app-button (click)="edit()">Editar perfil</app-button>
+          </div>
+          <div class="mb-7">
+            <app-profile-photo (saved)="onPhotoSaved($event)" />
           </div>
           <dl class="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
             <div><dt class="text-xs font-semibold uppercase tracking-wide opacity-70">Nombre</dt><dd class="mt-1 font-medium">{{ fullName() }}</dd></div>
@@ -265,6 +269,10 @@ export class SettingsPage {
     const c = this.form.controls[control];
     c.setErrors({ ...(c.errors ?? {}), server: message });
     c.markAsTouched();
+  }
+
+  onPhotoSaved(mensaje: string) {
+    this.avisar(mensaje);
   }
 
   private avisar(mensaje: string) {

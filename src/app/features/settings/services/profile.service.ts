@@ -24,4 +24,15 @@ export class ProfileService {
   update(request: ProfileUpdateRequest) {
     return this.http.patch<Usuario>(`${environment.apiUrl}/usuarios/me`, request);
   }
+
+  /** RF-05 · Sube o reemplaza la foto de perfil (multipart, campo "foto"). */
+  uploadPhoto(foto: Blob) {
+    const body = new FormData();
+    body.append('foto', foto, foto.type === 'image/png' ? 'foto.png' : 'foto.jpg');
+    return this.http.put<Usuario>(`${environment.apiUrl}/usuarios/me/foto`, body);
+  }
+
+  removePhoto() {
+    return this.http.delete<Usuario>(`${environment.apiUrl}/usuarios/me/foto`);
+  }
 }
