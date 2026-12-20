@@ -35,7 +35,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 
 | Requisito | Estado | Spec |
 |---|---|---|
-| RF-02 · Autenticación y bloqueo | Endurecido (rama `feature/frontSeguridadLogin`) | [RF-02](docs/specs/RF-02-autenticacion-bloqueo.md) |
+| RF-02 · Autenticación y bloqueo | En `develop` | [RF-02](docs/specs/RF-02-autenticacion-bloqueo.md) |
 | RF-03 · Recuperación de contraseña | En `develop` | [RF-03](docs/specs/RF-03-recuperacion-password.md) |
 | RF-04 · Edición de perfil y ubicación | En `develop` | [RF-04](docs/specs/RF-04-edicion-perfil-cliente.md) |
 | RF-05 · Foto de perfil | En `develop` | [RF-05](docs/specs/RF-05-foto-perfil.md) |
