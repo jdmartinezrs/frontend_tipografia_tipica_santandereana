@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { POLITICA_VERSION, POLITICA_VIGENTE_DESDE } from '../politica';
 
 /**
- * RF-07 RN-11 · Política de tratamiento de datos personales (pública).
+ * RNF-01 RN-11 · Política de tratamiento de datos personales (pública).
  * PLANTILLA: los datos marcados [PENDIENTE] los completa el responsable y la revisa un abogado antes de producción.
  */
 @Component({

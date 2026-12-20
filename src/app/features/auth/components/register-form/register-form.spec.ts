@@ -75,7 +75,7 @@ describe('RegisterForm · ubicación (RF-04)', () => {
     expect(emitted).toHaveBeenCalledWith(expect.objectContaining({ tipoCliente: 'EMPRESA', lastName: '' }));
   });
 
-  // RF-07 RN-1
+  // RNF-01 RN-1
   it('no permite registrarse sin aceptar la política', () => {
     const form = create();
     const emitted = vi.fn();

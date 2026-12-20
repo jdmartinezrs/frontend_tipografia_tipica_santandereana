@@ -58,7 +58,7 @@ export class RegisterForm {
     pais: ['', Validators.required],
     departamento: [{ value: '', disabled: true }, Validators.required],
     ciudad: [{ value: '', disabled: true }, Validators.required],
-    // RF-07 RN-1 · Autorización obligatoria, sin marcar por defecto.
+    // RNF-01 RN-1 · Autorización obligatoria, sin marcar por defecto.
     aceptaTratamiento: [false, Validators.requiredTrue],
   });
   readonly politicaRuta = POLITICA_RUTA;

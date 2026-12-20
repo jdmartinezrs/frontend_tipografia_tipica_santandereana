@@ -123,7 +123,7 @@ export function ubicacionCompleta(group: AbstractControl): ValidationErrors | nu
         }
       </section>
 
-      <!-- RF-07 · Privacidad y datos -->
+      <!-- RNF-01 · Privacidad y datos -->
       <app-privacy-section />
     </div>
   `,

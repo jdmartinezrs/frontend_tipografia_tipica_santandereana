@@ -7,7 +7,7 @@ import { Privacidad, PrivacyService } from '../../../../core/services/privacy.se
 import { AuthService } from '../../../auth/services/auth.service';
 import { POLITICA_RUTA } from '../../../legal/politica';
 
-/** RF-07 RN-6 a RN-10 · "Privacidad y datos" en Configuración: autorizaciones, descarga y eliminación de la cuenta. */
+/** RNF-01 RN-6 a RN-10 · "Privacidad y datos" en Configuración: autorizaciones, descarga y eliminación de la cuenta. */
 @Component({
   selector: 'app-privacy-section',
   imports: [DatePipe, FormsModule],

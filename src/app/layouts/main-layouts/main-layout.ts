@@ -24,7 +24,7 @@ export class MainLayout {
     idle.start();
     inject(DestroyRef).onDestroy(() => idle.stop());
 
-    // RF-07 RN-4 · Si no aceptó la versión vigente de la política, debe hacerlo antes de seguir.
+    // RNF-01 RN-4 · Si no aceptó la versión vigente de la política, debe hacerlo antes de seguir.
     inject(PrivacyService).estado().subscribe({
       next: (estado) => { if (estado.requiereAceptar) this.pedirAutorizacion(estado.versionVigente, estado.versionAceptada); },
       error: () => undefined,

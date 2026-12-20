@@ -40,8 +40,9 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 | RF-04 · Edición de perfil y ubicación | En `develop` | [RF-04](docs/specs/RF-04-edicion-perfil-cliente.md) |
 | RF-05 · Foto de perfil | En `develop` | [RF-05](docs/specs/RF-05-foto-perfil.md) |
 | RF-06 · Cierre de sesión por inactividad | En `develop` | [RF-06](docs/specs/RF-06-cierre-inactividad.md) |
-| RF-07 · Tratamiento de datos personales | En `develop` | [RF-07](docs/specs/RF-07-tratamiento-datos.md) |
-| Registro, catálogo y administración de fuentes | En `develop` (anteriores a las specs) | — |
+| RF-07 · Listado, búsqueda y filtrado de fuentes | En rama `feature/frontFiltrosCatalogo` | [RF-07](docs/specs/RF-07-catalogo-fuentes.md) |
+| RNF-01 · Tratamiento de datos personales | En `develop` | [RNF-01](docs/specs/RNF-01-tratamiento-datos.md) |
+| Registro y administración de fuentes | En `develop` (anteriores a las specs) | — |
 
 ### RF-02 · Autenticación y bloqueo
 
@@ -78,7 +79,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 - Al volver a una pestaña dormida, o al abrir la app con una sesión guardada, si ya pasó el límite cierra la sesión enseguida. Si una acción protegida recibe 401 y no se puede renovar, lleva al login con el motivo.
 - El tiempo de inactividad lo envía el backend en el login y en cada renovación (`inactividadMinutos`), así el aviso siempre sale antes del cierre. `idleMinutes` en `environment*.ts` es solo un respaldo. Para probar, basta con bajar `AUTH_IDLE_MINUTES` en el backend.
 
-### RF-07 · Tratamiento de datos personales
+### RNF-01 · Tratamiento de datos personales
 
 - **Pantalla pública** `/legal/tratamiento-datos`: la Política de tratamiento de datos personales. Es una **plantilla**: los datos marcados `[PENDIENTE]` (responsable, NIT, contacto, proveedores) los completa el responsable y la revisa un abogado.
 - **Registro:** casilla obligatoria y sin marcar "Autorizo el tratamiento de mis datos personales…" con enlace a la política.
@@ -88,12 +89,15 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 
 ### Registro
 
-- **Pantalla:** `/auth/register`, enlazada desde el login: nombres, apellidos, correo, username, ubicación, teléfono con indicativo, tipo de cliente, contraseña, confirmación y la autorización del tratamiento de datos (RF-07).
+- **Pantalla:** `/auth/register`, enlazada desde el login: nombres, apellidos, correo, username, ubicación, teléfono con indicativo, tipo de cliente, contraseña, confirmación y la autorización del tratamiento de datos (RNF-01).
 - Valida en el formulario (correo, contraseña de mínimo 8 caracteres con letra y número, coincidencia de contraseñas, ubicación completa) y muestra los mensajes del backend, por ejemplo correo o username ya registrados.
 
-### Catálogo de fuentes (cliente)
+### RF-07 · Listado, búsqueda y filtrado de fuentes
 
-- **Pantalla:** `/fuentes`. Tarjetas paginadas de las tipografías publicadas con búsqueda por nombre (espera 300 ms tras escribir).
+- **Pantalla:** `/fuentes`. 12 tarjetas por página con navegación Anterior/Siguiente.
+- **Búsqueda** por nombre y **filtros** de categoría, artista y precio (desde / hasta), combinables. Se aplican 300 ms después del último cambio y vuelven a la página 1; muestra cuántas fuentes coinciden.
+- Un rango de precio inválido (desde mayor que hasta) se avisa sin consultar al servidor.
+- Sin coincidencias: "No encontramos fuentes con esos criterios" con el botón **Limpiar filtros**; sin fuentes publicadas: "Aún no hay fuentes publicadas".
 - Cada tarjeta carga la vista previa `woff2` desde Supabase y muestra el texto con esa fuente.
 
 ### Administración de fuentes (administrador)

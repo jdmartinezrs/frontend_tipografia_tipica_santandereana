@@ -5,7 +5,7 @@ import { of, throwError } from 'rxjs';
 import { PrivacyService } from '../services/privacy.service';
 import { ConsentDialog } from './consent-dialog';
 
-/** RF-07 RN-4 · Ventana de aceptación de la política vigente. */
+/** RNF-01 RN-4 · Ventana de aceptación de la política vigente. */
 describe('ConsentDialog', () => {
   const aceptar = vi.fn();
   const close = vi.fn();
