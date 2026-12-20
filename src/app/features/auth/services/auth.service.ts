@@ -1,7 +1,8 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { catchError, finalize, map, Observable, of, shareReplay, tap, throwError } from 'rxjs';
+import { catchError, defer, finalize, firstValueFrom, from, map, Observable, of, shareReplay, tap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { avisarCierre, INACTIVIDAD_MINUTOS_KEY, MotivoCierre, ULTIMA_ACTIVIDAD_KEY } from '../../../core/services/session-keys';
 
 export interface LoginRequest {
   username: string;
@@ -13,6 +14,8 @@ export interface LoginResponse {
   refreshToken: string;
   tokenType: string;
   expiresIn: number;
+  /** RF-06 · Minutos sin actividad tras los que el backend cierra la sesión. */
+  inactividadMinutos?: number;
 }
 
 export type Rol = 'ADMIN' | 'CLIENTE';
@@ -58,14 +61,21 @@ export class AuthService {
   readonly isAdmin = computed(() => this.currentUser()?.rol === 'ADMIN');
   readonly isCliente = computed(() => this.currentUser()?.rol === 'CLIENTE');
 
-  login(request: LoginRequest, remember = false) {
+  /**
+   * Los tokens se guardan en localStorage para que todas las pestañas compartan la sesión (RF-06).
+   * Cerrar el navegador no alarga nada: al volver, si pasaron más de 15 min sin actividad, la sesión se cierra.
+   */
+  login(request: LoginRequest) {
     return this.http.post<LoginResponse>(`${environment.apiUrl}/auth/login`, request).pipe(
-      tap((tokens) => this.saveTokens(tokens, remember)),
+      tap((tokens) => {
+        localStorage.setItem(ULTIMA_ACTIVIDAD_KEY, String(Date.now()));
+        this.saveTokens(tokens);
+      }),
     );
   }
 
   accessToken(): string | null {
-    return sessionStorage.getItem(ACCESS_TOKEN_KEY) ?? localStorage.getItem(ACCESS_TOKEN_KEY);
+    return localStorage.getItem(ACCESS_TOKEN_KEY);
   }
 
   loadCurrentUser() {
@@ -79,17 +89,18 @@ export class AuthService {
     );
   }
 
-  logout() {
+  /** Cierra la sesión en el backend y en todas las pestañas. */
+  logout(motivo: MotivoCierre = '') {
     this.currentUser.set(null);
     const refreshToken = this.refreshToken();
     if (!refreshToken) {
-      this.clearTokens();
+      this.endSession(motivo);
       return of(void 0);
     }
 
     return this.http.post<void>(`${environment.apiUrl}/auth/logout`, { refreshToken }).pipe(
       catchError(() => of(void 0)),
-      tap(() => this.clearTokens()),
+      tap(() => this.endSession(motivo)),
     );
   }
 
@@ -99,14 +110,26 @@ export class AuthService {
    */
   refreshAccessToken(): Observable<string> {
     if (this.refreshing) return this.refreshing;
-    const refreshToken = this.refreshToken();
-    if (!refreshToken) return throwError(() => new Error('Sin sesión'));
-    const remember = localStorage.getItem(REFRESH_TOKEN_KEY) !== null;
-    this.refreshing = this.http.post<LoginResponse>(`${environment.apiUrl}/auth/refresh`, { refreshToken }).pipe(
-      tap((tokens) => this.saveTokens(tokens, remember)),
-      map((tokens) => tokens.accessToken),
+    const conocido = this.refreshToken();
+    if (!conocido) return throwError(() => new Error('Sin sesión'));
+    // RF-06 RN-12 · Las pestañas comparten tokens: si otra pestaña ya renovó mientras esperábamos el candado,
+    // se usa su token. Reutilizar el refresh token anterior haría que el backend cerrara todas las sesiones.
+    const renovar = () => {
+      const actual = this.refreshToken();
+      if (!actual) return throwError(() => new Error('Sin sesión'));
+      if (actual !== conocido && this.accessToken()) return of(this.accessToken()!);
+      return this.http.post<LoginResponse>(`${environment.apiUrl}/auth/refresh`, { refreshToken: actual }).pipe(
+        tap((tokens) => this.saveTokens(tokens)),
+        map((tokens) => tokens.accessToken),
+      );
+    };
+    const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
+    const conCandado = locks
+      ? defer(() => from(locks.request('auth-refresh', () => firstValueFrom(renovar()))))
+      : defer(renovar);
+    this.refreshing = conCandado.pipe(
       catchError((error) => {
-        this.endSession();
+        this.endSession(motivoDeError(error));
         return throwError(() => error);
       }),
       finalize(() => (this.refreshing = null)),
@@ -115,23 +138,28 @@ export class AuthService {
     return this.refreshing;
   }
 
-  /** Cierra la sesión solo en este navegador (sin llamar al backend): tokens inválidos o vencidos. */
-  endSession() {
+  /**
+   * Cierra la sesión en este navegador sin llamar al backend (tokens inválidos o vencidos)
+   * y avisa a las demás pestañas, salvo que el aviso venga justamente de otra pestaña.
+   */
+  endSession(motivo: MotivoCierre = '', avisar = true) {
     this.clearTokens();
+    localStorage.removeItem(ULTIMA_ACTIVIDAD_KEY);
     this.currentUser.set(null);
+    if (avisar) avisarCierre(motivo);
   }
 
   private refreshing: Observable<string> | null = null;
 
   private refreshToken(): string | null {
-    return sessionStorage.getItem(REFRESH_TOKEN_KEY) ?? localStorage.getItem(REFRESH_TOKEN_KEY);
+    return localStorage.getItem(REFRESH_TOKEN_KEY);
   }
 
-  private saveTokens(tokens: LoginResponse, remember: boolean) {
+  private saveTokens(tokens: LoginResponse) {
     this.clearTokens();
-    const storage = remember ? localStorage : sessionStorage;
-    storage.setItem(ACCESS_TOKEN_KEY, tokens.accessToken);
-    storage.setItem(REFRESH_TOKEN_KEY, tokens.refreshToken);
+    localStorage.setItem(ACCESS_TOKEN_KEY, tokens.accessToken);
+    localStorage.setItem(REFRESH_TOKEN_KEY, tokens.refreshToken);
+    if (tokens.inactividadMinutos) localStorage.setItem(INACTIVIDAD_MINUTOS_KEY, String(tokens.inactividadMinutos));
   }
 
   private clearTokens() {
@@ -140,4 +168,11 @@ export class AuthService {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);
   }
+}
+
+/** El backend explica por qué rechazó la renovación; "inactividad" se muestra en el login (RF-06 RN-11). */
+export function motivoDeError(error: unknown): MotivoCierre {
+  const mensaje = error instanceof HttpErrorResponse ? String((error.error as { mensaje?: string } | null)?.mensaje ?? '') : '';
+  if (/inactividad/i.test(mensaje)) return 'inactividad';
+  return error instanceof HttpErrorResponse && error.status === 401 ? 'expirada' : '';
 }

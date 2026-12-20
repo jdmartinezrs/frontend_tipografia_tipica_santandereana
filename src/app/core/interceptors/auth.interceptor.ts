@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/comm
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, switchMap, throwError } from 'rxjs';
-import { AuthService } from '../../features/auth/services/auth.service';
+import { AuthService, motivoDeError } from '../../features/auth/services/auth.service';
 import { environment } from '../../../environments/environment';
 
 /** Peticiones de autenticación que no llevan el token de acceso ni se reintentan. */
@@ -21,7 +21,8 @@ function conToken(request: HttpRequest<unknown>, token: string) {
 
 /**
  * Añade el token de acceso y, si el backend responde 401 (token vencido o sesión cerrada),
- * lo renueva una vez y reintenta (RF-02 RN-13). Si no se puede renovar, cierra la sesión y lleva al login.
+ * lo renueva una vez y reintenta (RF-02 RN-13). Si no se puede renovar (p. ej. sesión inactiva, RF-06),
+ * cierra la sesión y lleva al login.
  */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   if (esPublicaDeAuth(request)) return next(request);
@@ -35,7 +36,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
       if (!(error instanceof HttpErrorResponse) || error.status !== 401) return throwError(() => error);
       return auth.refreshAccessToken().pipe(
         catchError((refreshError: unknown) => {
-          void router.navigateByUrl('/auth/login');
+          // RF-06 CA-2 · Sesión cerrada (por inactividad o vencida): al login con el motivo.
+          const motivo = motivoDeError(refreshError);
+          void router.navigate(['/auth/login'], motivo ? { queryParams: { motivo } } : {});
           return throwError(() => refreshError);
         }),
         switchMap((nuevo) => next(conToken(request, nuevo))),

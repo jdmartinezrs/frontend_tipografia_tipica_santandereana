@@ -9,13 +9,16 @@ describe('authGuard', () => {
   let token: string | null;
   const currentUser = signal(null);
   const loadCurrentUser = vi.fn();
+  const endSession = vi.fn();
 
   beforeEach(() => {
     token = null;
     currentUser.set(null);
     loadCurrentUser.mockReset();
+    endSession.mockReset();
+    localStorage.clear();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: AuthService, useValue: { accessToken: () => token, currentUser, loadCurrentUser } }],
+      providers: [provideRouter([]), { provide: AuthService, useValue: { accessToken: () => token, currentUser, loadCurrentUser, endSession } }],
     });
   });
 
@@ -31,5 +34,15 @@ describe('authGuard', () => {
     const result = TestBed.runInInjectionContext(() => authGuard({} as never, { url: '/admin/dashboard' } as never));
     await expect(firstValueFrom(result as Observable<boolean>)).resolves.toBe(true);
     expect(loadCurrentUser).toHaveBeenCalledOnce();
+  });
+
+  // RF-06 RN-10
+  it('cierra una sesión guardada que superó el tiempo de inactividad', () => {
+    token = 'access-token';
+    localStorage.setItem('ultimaActividad', String(Date.now() - 16 * 60_000));
+    const router = TestBed.inject(Router);
+    const result = TestBed.runInInjectionContext(() => authGuard({} as never, { url: '/fuentes' } as never));
+    expect(router.serializeUrl(result as ReturnType<Router['parseUrl']>)).toBe('/auth/login?motivo=inactividad');
+    expect(endSession).toHaveBeenCalledWith('inactividad');
   });
 });
