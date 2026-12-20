@@ -6,7 +6,7 @@ import { POLITICA_RUTA } from '../../features/legal/politica';
 export interface ConsentDialogData { version: string; anterior: string | null; }
 export type ConsentDialogResult = 'aceptada' | 'salir';
 
-/** RF-07 RN-4 · Aceptación obligatoria de la política vigente; no se puede cerrar sin decidir. */
+/** RNF-01 RN-4 · Aceptación obligatoria de la política vigente; no se puede cerrar sin decidir. */
 @Component({
   selector: 'app-consent-dialog',
   template: `

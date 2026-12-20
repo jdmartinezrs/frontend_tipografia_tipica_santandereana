@@ -11,7 +11,7 @@ export interface RegisterRequest {
   telefono?: string;
   tipoCliente: 'PERSONA' | 'EMPRESA' | 'AGENCIA';
   ubicacion: { paisIso2: string; departamentoIso: string; ciudadId: number };
-  /** RF-07 · Autorización obligatoria del tratamiento de datos. */
+  /** RNF-01 · Autorización obligatoria del tratamiento de datos. */
   aceptaTratamiento: boolean;
 }
 

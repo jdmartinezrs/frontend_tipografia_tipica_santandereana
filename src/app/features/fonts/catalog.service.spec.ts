@@ -24,6 +24,22 @@ describe('CatalogService', () => {
     expect(result).toMatchObject({ content: [], totalPages: 3 });
   });
 
+  // RF-07 RN-4
+  it('envía solo los filtros con valor', () => {
+    service.list('', 0, 12, { categoriaId: 3, artistaId: null, precioMin: 0, precioMax: undefined }).subscribe();
+    const req = http.expectOne((request) => request.url === 'http://localhost:8080/api/catalogo/tipografias');
+    expect(req.request.params.get('categoriaId')).toBe('3');
+    expect(req.request.params.get('precioMin')).toBe('0');
+    expect(req.request.params.has('artistaId')).toBe(false);
+    expect(req.request.params.has('precioMax')).toBe(false);
+    req.flush({ content: [], totalPages: 0 });
+  });
+
+  it('obtiene las opciones de los filtros', () => {
+    service.filterOptions().subscribe();
+    http.expectOne('http://localhost:8080/api/catalogo/filtros').flush({ categorias: [], artistas: [], precioMin: null, precioMax: null });
+  });
+
   it('obtiene por slug codificado', () => {
     service.getBySlug('fuente serif').subscribe();
     const req = http.expectOne('http://localhost:8080/api/catalogo/tipografias/fuente%20serif');

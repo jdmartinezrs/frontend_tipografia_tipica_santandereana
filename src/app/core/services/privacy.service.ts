@@ -13,7 +13,7 @@ export interface Privacidad {
   historial: ConsentimientoItem[];
 }
 
-/** RF-07 · Política de tratamiento de datos y derechos del titular. */
+/** RNF-01 · Política de tratamiento de datos y derechos del titular. */
 @Injectable({ providedIn: 'root' })
 export class PrivacyService {
   private http = inject(HttpClient);

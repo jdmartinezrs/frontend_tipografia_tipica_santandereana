@@ -1,5 +1,5 @@
 /**
- * RF-07 RN-3 · Versión del texto de la política que muestra esta página.
+ * RNF-01 RN-3 · Versión del texto de la política que muestra esta página.
  * Debe coincidir con app.privacidad.politica-version del backend: al cambiar el texto, cambia ambas.
  */
 export const POLITICA_VERSION = '1.0';

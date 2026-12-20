@@ -25,3 +25,21 @@ export interface FontCatalogPage {
   number?: number;
   size?: number;
 }
+
+/** RF-07 · Filtros combinables del catálogo; los vacíos no se envían. */
+export interface CatalogFilters {
+  categoriaId?: number | null;
+  artistaId?: number | null;
+  precioMin?: number | null;
+  precioMax?: number | null;
+}
+
+export interface FilterOption { id: number; nombre: string; }
+
+/** RF-07 RN-6 · Opciones de los filtros (solo de fuentes publicadas). */
+export interface CatalogFilterOptions {
+  categorias: FilterOption[];
+  artistas: FilterOption[];
+  precioMin: number | null;
+  precioMax: number | null;
+}

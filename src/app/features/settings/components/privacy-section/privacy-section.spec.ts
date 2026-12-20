@@ -6,7 +6,7 @@ import { PrivacyService, Privacidad } from '../../../../core/services/privacy.se
 import { AuthService } from '../../../auth/services/auth.service';
 import { PrivacySection } from './privacy-section';
 
-/** RF-07 · Privacidad y datos en Configuración. */
+/** RNF-01 · Privacidad y datos en Configuración. */
 describe('PrivacySection', () => {
   const base: Privacidad = { versionVigente: '1.0', versionAceptada: '1.0', aceptadaEn: '2026-12-20T10:00:00Z', requiereAceptar: false, marketing: false, historial: [] };
   const privacy = { estado: vi.fn(), marketing: vi.fn(), datos: vi.fn(), eliminarCuenta: vi.fn() };

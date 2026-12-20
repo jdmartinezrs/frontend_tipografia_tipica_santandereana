@@ -4,7 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { environment } from '../../../environments/environment';
 import { PrivacyService } from './privacy.service';
 
-/** RF-07 · Rutas del backend para la privacidad del titular. */
+/** RNF-01 · Rutas del backend para la privacidad del titular. */
 describe('PrivacyService', () => {
   const api = environment.apiUrl;
   let service: PrivacyService;

@@ -11,7 +11,7 @@ export const routes: Routes = [
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },
   {
-    // RF-07 RN-11 · Política de tratamiento de datos, pública.
+    // RNF-01 RN-11 · Política de tratamiento de datos, pública.
     path: 'legal',
     loadComponent: () => import('./layouts/auth-layout/auth-layout').then((m) => m.AuthLayout),
     children: [

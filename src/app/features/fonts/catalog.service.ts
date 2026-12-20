@@ -2,16 +2,25 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { FontCatalogPage, FontItem } from './models/font-item';
+import { CatalogFilterOptions, CatalogFilters, FontCatalogPage, FontItem } from './models/font-item';
 
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/catalogo/tipografias`;
 
-  list(q: string, page: number, size: number): Observable<FontCatalogPage> {
-    const params = new HttpParams().set('q', q).set('page', page).set('size', size);
+  /** RF-07 · Listado paginado con búsqueda y filtros combinables (solo se envían los que tienen valor). */
+  list(q: string, page: number, size: number, filters: CatalogFilters = {}): Observable<FontCatalogPage> {
+    let params = new HttpParams().set('q', q).set('page', page).set('size', size);
+    for (const [key, value] of Object.entries(filters)) {
+      if (value !== null && value !== undefined && value !== '') params = params.set(key, value);
+    }
     return this.http.get<unknown>(this.baseUrl, { params }).pipe(map((response) => normalizePage(response, page, size)));
+  }
+
+  /** RF-07 RN-6 · Categorías, artistas y rango de precios para los filtros. */
+  filterOptions(): Observable<CatalogFilterOptions> {
+    return this.http.get<CatalogFilterOptions>(`${environment.apiUrl}/catalogo/filtros`);
   }
 
   getBySlug(slug: string): Observable<FontItem> {
