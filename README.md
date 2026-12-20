@@ -1,231 +1,158 @@
-# FrontendTipografia
+# Tipografía Típica de Santander · Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
+Aplicación web de Tipografía Típica de Santander: catálogo de fuentes para clientes y panel de administración. Hecha con **Angular 22** (componentes standalone y signals), **Tailwind CSS 4** y pruebas con **Vitest**.
+
+## Puesta en marcha
+
+Requisitos: Node.js compatible con Angular 22 y el backend corriendo en `http://localhost:8080` (ver su README).
+
+```powershell
+npm install
+npm start
+```
+
+Abre `http://localhost:4200/`. La aplicación se recarga sola al guardar cambios.
+
+| Archivo | Qué configura |
+|---|---|
+| `src/environments/environment.development.ts` | `apiUrl` del backend local y origen de las vistas previas de Supabase |
+| `src/environments/environment.ts` | Lo mismo para producción (`apiUrl` aún debe cambiarse por la URL real) |
+
+El frontend no guarda claves: todas viven en el backend.
+
+## Comandos
+
+| Comando | Para qué |
+|---|---|
+| `npm start` | Servidor de desarrollo en `http://localhost:4200` |
+| `npx ng test --watch=false` | Ejecuta las pruebas una vez (Vitest) |
+| `npx ng build` | Compila para producción en `dist/` |
+| `npx ng build --configuration development` | Compilación rápida de desarrollo |
+
+## Requisitos implementados
+
+Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
+
+| Requisito | Estado | Spec |
+|---|---|---|
+| RF-02 · Autenticación y bloqueo | Endurecido (rama `feature/frontSeguridadLogin`) | [RF-02](docs/specs/RF-02-autenticacion-bloqueo.md) |
+| RF-03 · Recuperación de contraseña | En `develop` | [RF-03](docs/specs/RF-03-recuperacion-password.md) |
+| RF-04 · Edición de perfil y ubicación | En `develop` | [RF-04](docs/specs/RF-04-edicion-perfil-cliente.md) |
+| RF-05 · Foto de perfil | En `develop` | [RF-05](docs/specs/RF-05-foto-perfil.md) |
+| Registro, catálogo y administración de fuentes | En `develop` (anteriores a las specs) | — |
+
+### RF-02 · Autenticación y bloqueo
+
+- **Pantalla:** `/auth/login`. El administrador entra a `/admin/dashboard` y el cliente a `/fuentes`. "Recordarme" guarda la sesión en `localStorage`; si no, en `sessionStorage`.
+- Muestra el mensaje del backend tal cual: credenciales inválidas (siempre genérico), cuenta bloqueada con los minutos restantes o demasiados intentos (429).
+- **Renovación automática** (`core/interceptors/auth.interceptor.ts`): ante un 401 pide tokens nuevos una sola vez, aunque varias peticiones fallen a la vez, y repite la petición. Si no se puede renovar, cierra la sesión local y lleva al login. La sesión se mantiene mientras se use la app al menos una vez cada 7 días.
+- Cerrar sesión pide confirmación y revoca la sesión en el backend.
+
+### RF-03 · Recuperación de contraseña
+
+- **Pantallas:** `/auth/olvide-password` (pide el correo) y `/auth/restablecer-password?token=…` (nueva contraseña), enlazadas desde el login.
+- El mensaje de envío es el mismo exista o no el correo. El enlace vence a los 10 minutos.
+
+### RF-04 · Edición de perfil y ubicación
+
+- **Pantalla:** `/settings`, botón **Configuración** al pie de la barra lateral (solo clientes).
+- Vista de perfil y modo edición. Se envía solo lo que cambia (PATCH); para cambiar el correo se pide la contraseña actual.
+- País → departamento → ciudad en cascada desde `/api/ubicaciones` (`features/settings/ubicacion-cascade.ts`, compartido con el registro).
+- **Registro** (`/auth/register`): exige la ubicación (Colombia preseleccionada) y el tipo de cliente; los apellidos solo son obligatorios para Persona.
+- Aviso de éxito en amarillo de la marca, que desaparece solo a los ~3 segundos.
+
+### RF-05 · Foto de perfil
+
+- En Configuración: subir, cambiar o quitar la foto; se guarda al instante.
+- Editor **"Ajusta tu foto"**: arrastrar para mover y deslizador, rueda o teclas +/− para acercar. La vista previa usa el mismo recorte que se sube.
+- La foto se reduce en el navegador antes de enviarla, así sirve cualquier imagen que el navegador abra (JPG, PNG, WebP) de hasta 15 MB.
+- **Encabezado:** avatar circular (foto o iniciales) en lugar del buscador; enlaza a Configuración y se actualiza al instante.
+
+### Registro
+
+- **Pantalla:** `/auth/register`, enlazada desde el login: nombres, apellidos, correo, username, ubicación, teléfono con indicativo, tipo de cliente, contraseña y confirmación.
+- Valida en el formulario (correo, contraseña de mínimo 8 caracteres con letra y número, coincidencia de contraseñas, ubicación completa) y muestra los mensajes del backend, por ejemplo correo o username ya registrados.
+
+### Catálogo de fuentes (cliente)
+
+- **Pantalla:** `/fuentes`. Tarjetas paginadas de las tipografías publicadas con búsqueda por nombre (espera 300 ms tras escribir).
+- Cada tarjeta carga la vista previa `woff2` desde Supabase y muestra el texto con esa fuente.
+
+### Administración de fuentes (administrador)
+
+- **Pantalla:** `/admin/fuentes`. Tabla paginada con búsqueda, estado (Publicada u Oculta) y botones Editar y Publicar/Ocultar.
+- Ventana **"Agregar nueva fuente"** o **"Gestionar fuente"**: datos de la tipografía (nombre, artista, categoría, precio por peso, precio de la familia opcional y descripción) y subida de variantes (TTF, OTF, WOFF o WOFF2) con el resultado por archivo y la opción "Publicar ahora".
+
+### Navegación y permisos
+
+- Sin sesión, cualquier ruta lleva a `/auth/login` y vuelve a la página pedida tras entrar.
+- Las rutas de cliente (`/fuentes`, `/artistas`, `/carrito`, `/mis-fuentes`, `/settings`) y de administrador (`/admin/...`) están protegidas por rol; un rol no puede abrir las páginas del otro.
+- La barra lateral muestra las opciones según el rol.
+
+### Pendientes
+
+Estas pantallas existen pero aún muestran "Próximamente": `/admin/dashboard`, `/admin/artistas`, `/mis-fuentes`; `/artistas` y `/carrito` aún no tienen páginas. El botón del carrito del encabezado todavía no hace nada.
+
+### Pruebas conocidas
+
+`font-card.spec.ts` ("aplica la familia cuando la vista previa termina de cargar") falla desde antes de RF-03 y no está relacionada con estos requisitos.
 
 ## Estructura del proyecto
 
-```
-.
-|-- .codex/
-|-- .vscode/
-|   |-- extensions.json
-|   |-- launch.json
-|   `-- tasks.json
-|-- public/
-|   |-- images/
-|   |   |-- backgrounds/
-|   |   |   |-- .gitkeep
-|   |   |   |-- asidebackground.png
-|   |   |   |-- auth-bg.png
-|   |   |   `-- sidebarbackground.png
-|   |   |-- brand/
-|   |   |   |-- .gitkeep
-|   |   |   |-- asideLogo.png
-|   |   |   `-- logo-auth.png
-|   |   `-- icons/
-|   |       `-- .gitkeep
-|   `-- favicon.ico
-|-- src/
-|   |-- app/
-|   |   |-- core/
-|   |   |   |-- guards/
-|   |   |   |   |-- .gitkeep
-|   |   |   |   |-- auth.guard.spec.ts
-|   |   |   |   |-- auth.guard.ts
-|   |   |   |   |-- default-route.guard.ts
-|   |   |   |   |-- role.guard.spec.ts
-|   |   |   |   |-- role.guard.ts
-|   |   |   |   `-- role-routing.ts
-|   |   |   |-- interceptors/
-|   |   |   |   |-- .gitkeep
-|   |   |   |   `-- auth.interceptor.ts
-|   |   |   |-- pages/
-|   |   |   |   `-- route-redirect-page.ts
-|   |   |   `-- services/
-|   |   |       `-- .gitkeep
-|   |   |-- features/
-|   |   |   |-- admin/
-|   |   |   |   `-- pages/
-|   |   |   |       |-- artists-page.ts
-|   |   |   |       |-- dashboard-page.ts
-|   |   |   |       |-- fonts-page.ts
-|   |   |   |       `-- my-fonts-page.ts
-|   |   |   |-- artists/
-|   |   |   |   |-- components/
-|   |   |   |   |   `-- .gitkeep
-|   |   |   |   |-- models/
-|   |   |   |   |   `-- .gitkeep
-|   |   |   |   |-- pages/
-|   |   |   |   |   `-- .gitkeep
-|   |   |   |   |-- services/
-|   |   |   |   |   `-- .gitkeep
-|   |   |   |   `-- artists.routes.ts
-|   |   |   |-- auth/
-|   |   |   |   |-- components/
-|   |   |   |   |   |-- auth-card/
-|   |   |   |   |   |   `-- auth-card.ts
-|   |   |   |   |   |-- login-form/
-|   |   |   |   |   |   |-- login-form.html
-|   |   |   |   |   |   `-- login-form.ts
-|   |   |   |   |   |-- logout-confirm-dialog/
-|   |   |   |   |   |   `-- logout-confirm-dialog.ts
-|   |   |   |   |   |-- register-form/
-|   |   |   |   |   |   |-- register-form.html
-|   |   |   |   |   |   `-- register-form.ts
-|   |   |   |   |   `-- .gitkeep
-|   |   |   |   |-- models/
-|   |   |   |   |   `-- .gitkeep
-|   |   |   |   |-- pages/
-|   |   |   |   |   |-- login-page/
-|   |   |   |   |   |   |-- login-page.spec.ts
-|   |   |   |   |   |   `-- login-page.ts
-|   |   |   |   |   |-- register-page/
-|   |   |   |   |   |   `-- register-page.ts
-|   |   |   |   |   `-- .gitkeep
-|   |   |   |   |-- services/
-|   |   |   |   |   |-- .gitkeep
-|   |   |   |   |   |-- auth.service.ts
-|   |   |   |   |   |-- locations.service.ts
-|   |   |   |   |   `-- registration.service.ts
-|   |   |   |   `-- auth.routes.ts
-|   |   |   |-- cart/
-|   |   |   |   |-- components/
-|   |   |   |   |   `-- .gitkeep
-|   |   |   |   |-- models/
-|   |   |   |   |   `-- .gitkeep
-|   |   |   |   |-- pages/
-|   |   |   |   |   `-- .gitkeep
-|   |   |   |   |-- services/
-|   |   |   |   |   `-- .gitkeep
-|   |   |   |   `-- cart.routes.ts
-|   |   |   `-- fonts/
-|   |   |       |-- components/
-|   |   |       |   |-- font-card/
-|   |   |       |   |   |-- font-card.html
-|   |   |       |   |   `-- font-card.ts
-|   |   |       |   `-- .gitkeep
-|   |   |       |-- models/
-|   |   |       |   |-- .gitkeep
-|   |   |       |   `-- font-item.ts
-|   |   |       |-- pages/
-|   |   |       |   |-- fonts-page/
-|   |   |       |   |   `-- fonts-page.ts
-|   |   |       |   `-- .gitkeep
-|   |   |       |-- services/
-|   |   |       |   `-- .gitkeep
-|   |   |       `-- fonts.routes.ts
-|   |   |-- layouts/
-|   |   |   |-- auth-layout/
-|   |   |   |   |-- auth-navbar/
-|   |   |   |   |   |-- auth-navbar.html
-|   |   |   |   |   `-- auth-navbar.ts
-|   |   |   |   |-- auth-layout.html
-|   |   |   |   `-- auth-layout.ts
-|   |   |   `-- main-layouts/
-|   |   |       |-- main-header/
-|   |   |       |   |-- main-header.html
-|   |   |       |   `-- main-header.ts
-|   |   |       |-- main-sidebar/
-|   |   |       |   |-- main-sidebar.html
-|   |   |       |   |-- main-sidebar.spec.ts
-|   |   |       |   `-- main-sidebar.ts
-|   |   |       |-- main-layout.html
-|   |   |       `-- main-layout.ts
-|   |   |-- shared/
-|   |   |   |-- components/
-|   |   |   |   |-- app-button/
-|   |   |   |   |   `-- app-button.ts
-|   |   |   |   |-- form-field/
-|   |   |   |   |   |-- form-field.html
-|   |   |   |   |   `-- form-field.ts
-|   |   |   |   |-- select-field/
-|   |   |   |   |   |-- select-field.html
-|   |   |   |   |   `-- select-field.ts
-|   |   |   |   `-- .gitkeep
-|   |   |   |-- directives/
-|   |   |   |   `-- .gitkeep
-|   |   |   |-- pipes/
-|   |   |   |   `-- .gitkeep
-|   |   |   `-- utils/
-|   |   |       `-- form-errors.ts
-|   |   |-- app.config.ts
-|   |   |-- app.css
-|   |   |-- app.html
-|   |   |-- app.routes.spec.ts
-|   |   |-- app.routes.ts
-|   |   |-- app.spec.ts
-|   |   `-- app.ts
-|   |-- environments/
-|   |   |-- environment.development.ts
-|   |   `-- environment.ts
-|   |-- index.html
-|   |-- main.ts
-|   `-- styles.css
-|-- .editorconfig
-|-- .gitignore
-|-- .postcssrc.json
-|-- .prettierrc
-|-- angular.json
-|-- package.json
-|-- package-lock.json
-|-- README.md
-|-- tsconfig.app.json
-|-- tsconfig.json
-`-- tsconfig.spec.json
-```
-## Development server
-
-To start a local development server, run:
-
-```bash
-ng serve
+```text
+src/app/
+|-- core/
+|   |-- guards/
+|   |-- interceptors/
+|   |-- pages/
+|   `-- services/
+|-- features/
+|   |-- admin/
+|   |   |-- components/
+|   |   `-- pages/
+|   |-- artists/
+|   |   |-- components/
+|   |   |-- models/
+|   |   |-- pages/
+|   |   `-- services/
+|   |-- auth/
+|   |   |-- components/
+|   |   |-- models/
+|   |   |-- pages/
+|   |   `-- services/
+|   |-- cart/
+|   |   |-- components/
+|   |   |-- models/
+|   |   |-- pages/
+|   |   `-- services/
+|   |-- fonts/
+|   |   |-- components/
+|   |   |-- models/
+|   |   |-- pages/
+|   |   `-- services/
+|   `-- settings/
+|       |-- components/
+|       |-- pages/
+|       `-- services/
+|-- layouts/
+|   |-- auth-layout/
+|   |   `-- auth-navbar/
+|   `-- main-layouts/
+|       |-- main-header/
+|       `-- main-sidebar/
+`-- shared/
+    |-- components/
+    |   |-- app-button/
+    |   |-- form-field/
+    |   |-- select-field/
+    |   `-- user-avatar/
+    |-- directives/
+    |-- pipes/
+    `-- utils/
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
-
+- `core/`: guards de sesión y rol, interceptor de autenticación y redirección según el rol.
+- `features/`: una carpeta por funcionalidad (auth, fonts, admin, settings…), con sus páginas, componentes y servicios.
+- `layouts/`: diseño de las pantallas de acceso y del panel principal (barra lateral y encabezado).
+- `shared/`: componentes reutilizables (`FormField`, `SelectField`, `AppButton`, `UserAvatar`) y utilidades.
+- `docs/specs/`: specs de cada requisito.
