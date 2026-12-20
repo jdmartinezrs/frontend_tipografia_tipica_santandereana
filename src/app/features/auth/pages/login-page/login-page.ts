@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthCard } from '../../components/auth-card/auth-card';
 import { LoginForm, LoginValue } from '../../components/login-form/login-form';
 import { AuthService } from '../../services/auth.service';
+import { MENSAJES_CIERRE, MotivoCierre, USUARIO_RECORDADO_KEY } from '../../../../core/services/session-keys';
 
 export function safeReturnUrl(value: string | null, role: 'ADMIN' | 'CLIENTE'): string | null {
   if (!value || !value.startsWith('/') || value.startsWith('//')) return null;
@@ -17,6 +18,9 @@ export function safeReturnUrl(value: string | null, role: 'ADMIN' | 'CLIENTE'): 
   imports: [AuthCard, LoginForm],
   template: `
     <app-auth-card>
+      @if (aviso() && !error()) {
+        <p role="status" class="mb-4 rounded-xl border border-[#2b1b3d]/15 bg-[#FFF1A8] px-4 py-3 text-sm font-semibold text-[#2b1b3d]">{{ aviso() }}</p>
+      }
       @if (error()) {
         <p role="alert" aria-live="assertive" class="mb-4 rounded-xl border border-red-800/20 bg-red-100 px-4 py-3 text-sm font-semibold text-[#7a1f1f]">{{ error() }}</p>
       }
@@ -30,15 +34,21 @@ export class LoginPage {
   private route = inject(ActivatedRoute);
   submitting = signal(false);
   error = signal('');
+  /** RF-06 · Motivo por el que se cerró la sesión anterior (?motivo=inactividad|expirada). */
+  aviso = signal(MENSAJES_CIERRE[this.route.snapshot.queryParamMap.get('motivo') as Exclude<MotivoCierre, ''>] ?? '');
 
   onLogin(value: LoginValue) {
     if (this.submitting()) return;
     this.submitting.set(true);
     this.error.set('');
 
-    this.auth.login({ username: value.username.trim(), password: value.password }, value.remember)
+    const username = value.username.trim();
+    this.auth.login({ username, password: value.password })
       .subscribe({
         next: () => {
+          if (value.remember) localStorage.setItem(USUARIO_RECORDADO_KEY, username);
+          else localStorage.removeItem(USUARIO_RECORDADO_KEY);
+          this.aviso.set('');
           this.auth.loadCurrentUser().subscribe({
             next: (user) => {
               this.submitting.set(false);

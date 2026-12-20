@@ -39,13 +39,14 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 | RF-03 · Recuperación de contraseña | En `develop` | [RF-03](docs/specs/RF-03-recuperacion-password.md) |
 | RF-04 · Edición de perfil y ubicación | En `develop` | [RF-04](docs/specs/RF-04-edicion-perfil-cliente.md) |
 | RF-05 · Foto de perfil | En `develop` | [RF-05](docs/specs/RF-05-foto-perfil.md) |
+| RF-06 · Cierre de sesión por inactividad | En rama `feature/frontInactividad` | [RF-06](docs/specs/RF-06-cierre-inactividad.md) |
 | Registro, catálogo y administración de fuentes | En `develop` (anteriores a las specs) | — |
 
 ### RF-02 · Autenticación y bloqueo
 
-- **Pantalla:** `/auth/login`. El administrador entra a `/admin/dashboard` y el cliente a `/fuentes`. "Recordarme" guarda la sesión en `localStorage`; si no, en `sessionStorage`.
+- **Pantalla:** `/auth/login`. El administrador entra a `/admin/dashboard` y el cliente a `/fuentes`. La sesión se comparte entre pestañas (`localStorage`); "Recordar mi usuario" solo rellena el username la próxima vez (RF-06).
 - Muestra el mensaje del backend tal cual: credenciales inválidas (siempre genérico), cuenta bloqueada con los minutos restantes o demasiados intentos (429).
-- **Renovación automática** (`core/interceptors/auth.interceptor.ts`): ante un 401 pide tokens nuevos una sola vez, aunque varias peticiones fallen a la vez, y repite la petición. Si no se puede renovar, cierra la sesión local y lleva al login. La sesión se mantiene mientras se use la app al menos una vez cada 7 días.
+- **Renovación automática** (`core/interceptors/auth.interceptor.ts`): ante un 401 pide tokens nuevos una sola vez, aunque varias peticiones fallen a la vez, y repite la petición. Si no se puede renovar, cierra la sesión local y lleva al login. La renovación se coordina entre pestañas para no reutilizar un token ya rotado.
 - Cerrar sesión pide confirmación y revoca la sesión en el backend.
 
 ### RF-03 · Recuperación de contraseña
@@ -67,6 +68,14 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 - Editor **"Ajusta tu foto"**: arrastrar para mover y deslizador, rueda o teclas +/− para acercar. La vista previa usa el mismo recorte que se sube.
 - La foto se reduce en el navegador antes de enviarla, así sirve cualquier imagen que el navegador abra (JPG, PNG, WebP) de hasta 15 MB.
 - **Encabezado:** avatar circular (foto o iniciales) en lugar del buscador; enlaza a Configuración y se actualiza al instante.
+
+### RF-06 · Cierre de sesión por inactividad
+
+- `core/services/idle.service.ts`: mouse, teclado, toques, rueda y scroll cuentan como actividad; la hora se comparte entre pestañas.
+- **A los 14 minutos** sin actividad aparece **"¿Sigues ahí?"** con cuenta regresiva de 60 s y los botones "Seguir conectado" y "Cerrar sesión".
+- **A los 15 minutos** cierra la sesión (también en el backend) y lleva al login con el aviso amarillo "Tu sesión se cerró por inactividad". Todas las pestañas se cierran a la vez.
+- Al volver a una pestaña dormida, o al abrir la app con una sesión guardada, si ya pasó el límite cierra la sesión enseguida. Si una acción protegida recibe 401 y no se puede renovar, lleva al login con el motivo.
+- El tiempo de inactividad lo envía el backend en el login y en cada renovación (`inactividadMinutos`), así el aviso siempre sale antes del cierre. `idleMinutes` en `environment*.ts` es solo un respaldo. Para probar, basta con bajar `AUTH_IDLE_MINUTES` en el backend.
 
 ### Registro
 

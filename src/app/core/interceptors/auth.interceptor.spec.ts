@@ -15,8 +15,8 @@ describe('authInterceptor', () => {
 
   beforeEach(() => {
     sessionStorage.clear(); localStorage.clear();
-    sessionStorage.setItem('accessToken', 'viejo');
-    sessionStorage.setItem('refreshToken', 'refresh-1');
+    localStorage.setItem('accessToken', 'viejo');
+    localStorage.setItem('refreshToken', 'refresh-1');
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -27,7 +27,7 @@ describe('authInterceptor', () => {
     http = TestBed.inject(HttpClient);
     backend = TestBed.inject(HttpTestingController);
     auth = TestBed.inject(AuthService);
-    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   });
 
   afterEach(() => backend.verify());
@@ -53,7 +53,7 @@ describe('authInterceptor', () => {
     expect(retry.request.headers.get('Authorization')).toBe('Bearer nuevo');
     retry.flush({ ok: true });
     expect(body).toEqual({ ok: true });
-    expect(sessionStorage.getItem('refreshToken')).toBe('refresh-2');
+    expect(localStorage.getItem('refreshToken')).toBe('refresh-2');
   });
 
   it('peticiones simultáneas comparten una sola renovación', () => {
@@ -73,7 +73,34 @@ describe('authInterceptor', () => {
     backend.expectOne(`${api}/auth/refresh`).flush({ mensaje: 'Refresh token inválido' }, { status: 401, statusText: 'Unauthorized' });
     expect(error).toBeTruthy();
     expect(auth.accessToken()).toBeNull();
-    expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/auth/login');
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/auth/login'], { queryParams: { motivo: 'expirada' } });
+    expect(localStorage.getItem('cierreSesion')).toMatch(/\|expirada$/);     // avisa a las demás pestañas
+  });
+
+  // RF-06 CA-2
+  it('una sesión cerrada por inactividad lleva al login con ese motivo', () => {
+    http.get(`${api}/usuarios/me`).subscribe({ error: () => undefined });
+    backend.expectOne(`${api}/usuarios/me`).flush(null, { status: 401, statusText: 'Unauthorized' });
+    backend.expectOne(`${api}/auth/refresh`).flush(
+      { status: 401, mensaje: 'Tu sesión se cerró por inactividad. Inicia sesión de nuevo.' }, { status: 401, statusText: 'Unauthorized' });
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/auth/login'], { queryParams: { motivo: 'inactividad' } });
+  });
+
+  // RF-06 RN-12
+  it('si otra pestaña ya renovó, usa su token sin reutilizar el refresh token anterior', async () => {
+    // Simula que otra pestaña tenía el candado y renovó antes de que esta entrara.
+    vi.stubGlobal('navigator', { ...navigator, locks: { request: (_n: string, cb: () => Promise<unknown>) => {
+      localStorage.setItem('accessToken', 'de-otra-pestana');
+      localStorage.setItem('refreshToken', 'refresh-otra');
+      return cb();
+    } } });
+    try {
+      http.get(`${api}/usuarios/me`).subscribe();
+      backend.expectOne(`${api}/usuarios/me`).flush(null, { status: 401, statusText: 'Unauthorized' });
+      await Promise.resolve(); await Promise.resolve();
+      backend.expectNone(`${api}/auth/refresh`);
+      expect(backend.expectOne(`${api}/usuarios/me`).request.headers.get('Authorization')).toBe('Bearer de-otra-pestana');
+    } finally { vi.unstubAllGlobals(); }
   });
 
   it('otros errores no disparan la renovación', () => {
