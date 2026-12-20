@@ -7,6 +7,7 @@ import { FormField } from '../../../../shared/components/form-field/form-field';
 import { SelectField, SelectOption } from '../../../../shared/components/select-field/select-field';
 import { LocationsService } from '../../services/locations.service';
 import { UbicacionesService } from '../../../settings/services/ubicaciones.service';
+import { POLITICA_RUTA } from '../../../legal/politica';
 import { UbicacionCascade } from '../../../settings/ubicacion-cascade';
 import { TIPOS_CLIENTE } from '../../../settings/pages/settings-page/settings-page';
 
@@ -23,6 +24,7 @@ export interface RegisterValue {
   pais: string;
   departamento: string;
   ciudad: string;
+  aceptaTratamiento: boolean;
 }
 
 const matchesPassword: ValidatorFn = (control) =>
@@ -56,7 +58,10 @@ export class RegisterForm {
     pais: ['', Validators.required],
     departamento: [{ value: '', disabled: true }, Validators.required],
     ciudad: [{ value: '', disabled: true }, Validators.required],
+    // RF-07 RN-1 · Autorización obligatoria, sin marcar por defecto.
+    aceptaTratamiento: [false, Validators.requiredTrue],
   });
+  readonly politicaRuta = POLITICA_RUTA;
 
   readonly cascade = new UbicacionCascade(inject(UbicacionesService), this.form.controls, inject(DestroyRef));
 

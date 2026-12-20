@@ -10,6 +10,7 @@ import { apiErrorMessage } from '../../../auth/services/password-recovery.servic
 import { ProfileService, ProfileUpdateRequest, TipoCliente } from '../../services/profile.service';
 import { UbicacionesService } from '../../services/ubicaciones.service';
 import { UbicacionCascade } from '../../ubicacion-cascade';
+import { PrivacySection } from '../../components/privacy-section/privacy-section';
 import { ProfilePhoto } from '../../components/profile-photo/profile-photo';
 
 /** Tiempo que el aviso de éxito permanece visible. */
@@ -36,7 +37,7 @@ export function ubicacionCompleta(group: AbstractControl): ValidationErrors | nu
 
 @Component({
   selector: 'app-settings-page',
-  imports: [ReactiveFormsModule, FormField, SelectField, AppButton, ProfilePhoto],
+  imports: [ReactiveFormsModule, FormField, SelectField, AppButton, ProfilePhoto, PrivacySection],
   styles: [`
     .aviso { animation: aviso-entra 200ms ease-out, aviso-sale 400ms ease-in 2.4s forwards; }
     @keyframes aviso-entra { from { opacity: 0; transform: translateY(-6px); } }
@@ -121,6 +122,9 @@ export function ubicacionCompleta(group: AbstractControl): ValidationErrors | nu
           </form>
         }
       </section>
+
+      <!-- RF-07 · Privacidad y datos -->
+      <app-privacy-section />
     </div>
   `,
 })

@@ -14,7 +14,7 @@ export function limiteInactividadMs(porDefectoMinutos: number): number {
   return (Number.isFinite(minutos) && minutos > 0 ? minutos : porDefectoMinutos) * 60_000;
 }
 
-export type MotivoCierre = 'inactividad' | 'expirada' | '';
+export type MotivoCierre = 'inactividad' | 'expirada' | 'cuenta-eliminada' | '';
 
 /** Avisa a las demás pestañas (evento storage) de que la sesión se cerró. */
 export function avisarCierre(motivo: MotivoCierre) {
@@ -31,4 +31,5 @@ export function inactividadVencida(limiteMs: number, ahora = Date.now()): boolea
 export const MENSAJES_CIERRE: Record<Exclude<MotivoCierre, ''>, string> = {
   inactividad: 'Tu sesión se cerró por inactividad. Inicia sesión de nuevo.',
   expirada: 'Tu sesión expiró. Inicia sesión de nuevo.',
+  'cuenta-eliminada': 'Tu cuenta fue eliminada.',
 };

@@ -45,6 +45,7 @@ export class RegisterPage {
       ...(phone ? { telefono: phone } : {}),
       tipoCliente: value.tipoCliente as 'PERSONA' | 'EMPRESA' | 'AGENCIA',
       ubicacion: { paisIso2: value.pais, departamentoIso: value.departamento, ciudadId: Number(value.ciudad) },
+      aceptaTratamiento: value.aceptaTratamiento,
     }).subscribe({
       next: () => {
         this.success.set(true);

@@ -49,6 +49,20 @@
       [control]="form.controls.confirmPassword" />
   </div>
 
+  <fieldset class="space-y-2.5 text-sm text-[#2a1a05]">
+    <legend class="sr-only">Autorización de datos</legend>
+    <label class="flex items-start gap-2.5">
+      <input type="checkbox" formControlName="aceptaTratamiento" class="mt-0.5 size-5 shrink-0"
+        [attr.aria-invalid]="form.controls.aceptaTratamiento.invalid && form.controls.aceptaTratamiento.touched"
+        aria-describedby="acepta-tratamiento-error" />
+      <span>Autorizo el tratamiento de mis datos personales según la
+        <a [href]="politicaRuta" target="_blank" rel="noopener" class="font-semibold text-[#2b1b3d] underline">Política de tratamiento de datos personales</a>.</span>
+    </label>
+    @if (form.controls.aceptaTratamiento.invalid && form.controls.aceptaTratamiento.touched) {
+      <p id="acepta-tratamiento-error" role="alert" class="pl-7 text-xs font-semibold text-[#7a1f1f]">Debes aceptar la política para crear tu cuenta.</p>
+    }
+  </fieldset>
+
   <div class="mt-2 flex flex-col items-center gap-3.5">
     <app-button type="submit" [disabled]="submitting()">{{ submitting() ? 'Registrando…' : 'Registrarse' }}</app-button>
     <p class="text-sm text-[#2a1a05]">

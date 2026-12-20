@@ -40,6 +40,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 | RF-04 · Edición de perfil y ubicación | En `develop` | [RF-04](docs/specs/RF-04-edicion-perfil-cliente.md) |
 | RF-05 · Foto de perfil | En `develop` | [RF-05](docs/specs/RF-05-foto-perfil.md) |
 | RF-06 · Cierre de sesión por inactividad | En `develop` | [RF-06](docs/specs/RF-06-cierre-inactividad.md) |
+| RF-07 · Tratamiento de datos personales | En rama `feature/frontTratamientoDatos` | [RF-07](docs/specs/RF-07-tratamiento-datos.md) |
 | Registro, catálogo y administración de fuentes | En `develop` (anteriores a las specs) | — |
 
 ### RF-02 · Autenticación y bloqueo
@@ -77,9 +78,17 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 - Al volver a una pestaña dormida, o al abrir la app con una sesión guardada, si ya pasó el límite cierra la sesión enseguida. Si una acción protegida recibe 401 y no se puede renovar, lleva al login con el motivo.
 - El tiempo de inactividad lo envía el backend en el login y en cada renovación (`inactividadMinutos`), así el aviso siempre sale antes del cierre. `idleMinutes` en `environment*.ts` es solo un respaldo. Para probar, basta con bajar `AUTH_IDLE_MINUTES` en el backend.
 
+### RF-07 · Tratamiento de datos personales
+
+- **Pantalla pública** `/legal/tratamiento-datos`: la Política de tratamiento de datos personales. Es una **plantilla**: los datos marcados `[PENDIENTE]` (responsable, NIT, contacto, proveedores) los completa el responsable y la revisa un abogado.
+- **Registro:** casilla obligatoria y sin marcar "Autorizo el tratamiento de mis datos personales…" con enlace a la política.
+- **Aceptación de versiones nuevas:** si el usuario no aceptó la versión vigente, al entrar aparece una ventana que no se puede cerrar con "Aceptar y continuar" o "Cerrar sesión".
+- **Configuración → Privacidad y datos:** versión y fecha aceptadas, promociones sí o no, "Descargar mis datos" (JSON) y "Eliminar mi cuenta" con la contraseña. Al eliminarla, se cierra la sesión en todas las pestañas y el login muestra "Tu cuenta fue eliminada."
+- La versión que muestra la página está en `src/app/features/legal/politica.ts`; debe coincidir con `POLITICA_VERSION` del backend.
+
 ### Registro
 
-- **Pantalla:** `/auth/register`, enlazada desde el login: nombres, apellidos, correo, username, ubicación, teléfono con indicativo, tipo de cliente, contraseña y confirmación.
+- **Pantalla:** `/auth/register`, enlazada desde el login: nombres, apellidos, correo, username, ubicación, teléfono con indicativo, tipo de cliente, contraseña, confirmación y la autorización del tratamiento de datos (RF-07).
 - Valida en el formulario (correo, contraseña de mínimo 8 caracteres con letra y número, coincidencia de contraseñas, ubicación completa) y muestra los mensajes del backend, por ejemplo correo o username ya registrados.
 
 ### Catálogo de fuentes (cliente)

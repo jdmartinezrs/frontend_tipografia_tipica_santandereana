@@ -1,3 +1,5 @@
+import { NEVER } from 'rxjs';
+import { PrivacyService } from '../../../../core/services/privacy.service';
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
@@ -25,6 +27,7 @@ describe('SettingsPage (RF-04)', () => {
         { provide: AuthService, useValue: { currentUser } },
         { provide: ProfileService, useValue: profile },
         { provide: UbicacionesService, useValue: ubicaciones },
+        { provide: PrivacyService, useValue: { estado: () => NEVER } },
       ],
     });
     const fixture = TestBed.createComponent(SettingsPage);

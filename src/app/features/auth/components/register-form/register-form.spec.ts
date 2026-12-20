@@ -19,7 +19,7 @@ describe('RegisterForm · ubicación (RF-04)', () => {
   }
 
   function fillPersonal(form: RegisterForm['form']) {
-    form.patchValue({ firstName: 'Ana', lastName: 'Pérez', email: 'ana@correo.com', username: 'ana', password: 'Clave123', confirmPassword: 'Clave123' });
+    form.patchValue({ firstName: 'Ana', lastName: 'Pérez', email: 'ana@correo.com', username: 'ana', password: 'Clave123', confirmPassword: 'Clave123', aceptaTratamiento: true });
   }
 
   beforeEach(() => {
@@ -73,6 +73,21 @@ describe('RegisterForm · ubicación (RF-04)', () => {
     form.form.controls.tipoCliente.setValue('EMPRESA');
     form.onSubmit();
     expect(emitted).toHaveBeenCalledWith(expect.objectContaining({ tipoCliente: 'EMPRESA', lastName: '' }));
+  });
+
+  // RF-07 RN-1
+  it('no permite registrarse sin aceptar la política', () => {
+    const form = create();
+    const emitted = vi.fn();
+    form.submitted.subscribe(emitted);
+    expect(form.form.controls.aceptaTratamiento.value).toBe(false);          // sin marcar por defecto
+    fillPersonal(form.form);
+    form.form.patchValue({ departamento: 'SAN', ciudad: '20768', aceptaTratamiento: false });
+    form.onSubmit();
+    expect(emitted).not.toHaveBeenCalled();
+    form.form.controls.aceptaTratamiento.setValue(true);
+    form.onSubmit();
+    expect(emitted).toHaveBeenCalledWith(expect.objectContaining({ aceptaTratamiento: true }));
   });
 
   it('si la API falla muestra el error y permite reintentar', () => {

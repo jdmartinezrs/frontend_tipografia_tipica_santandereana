@@ -11,6 +11,18 @@ export const routes: Routes = [
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },
   {
+    // RF-07 RN-11 · Política de tratamiento de datos, pública.
+    path: 'legal',
+    loadComponent: () => import('./layouts/auth-layout/auth-layout').then((m) => m.AuthLayout),
+    children: [
+      {
+        path: 'tratamiento-datos',
+        title: 'Tratamiento de datos personales | Tipografía Típica',
+        loadComponent: () => import('./features/legal/pages/privacy-policy-page').then((m) => m.PrivacyPolicyPage),
+      },
+    ],
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./layouts/main-layouts/main-layout').then((m) => m.MainLayout),
