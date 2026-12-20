@@ -40,7 +40,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 | RF-04 · Edición de perfil y ubicación | En `develop` | [RF-04](docs/specs/RF-04-edicion-perfil-cliente.md) |
 | RF-05 · Foto de perfil | En `develop` | [RF-05](docs/specs/RF-05-foto-perfil.md) |
 | RF-06 · Cierre de sesión por inactividad | En `develop` | [RF-06](docs/specs/RF-06-cierre-inactividad.md) |
-| RF-07 · Tratamiento de datos personales | En rama `feature/frontTratamientoDatos` | [RF-07](docs/specs/RF-07-tratamiento-datos.md) |
+| RF-07 · Tratamiento de datos personales | En `develop` | [RF-07](docs/specs/RF-07-tratamiento-datos.md) |
 | Registro, catálogo y administración de fuentes | En `develop` (anteriores a las specs) | — |
 
 ### RF-02 · Autenticación y bloqueo
