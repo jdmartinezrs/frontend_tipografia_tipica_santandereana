@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { catchError, of, tap, throwError } from 'rxjs';
+import { catchError, finalize, map, Observable, of, shareReplay, tap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 
 export interface LoginRequest {
@@ -92,6 +92,36 @@ export class AuthService {
       tap(() => this.clearTokens()),
     );
   }
+
+  /**
+   * RF-02 · Renueva el token de acceso con el refresh token. Las peticiones simultáneas que reciben 401
+   * comparten una sola renovación: el backend rota el refresh token y uno reutilizado cerraría la sesión.
+   */
+  refreshAccessToken(): Observable<string> {
+    if (this.refreshing) return this.refreshing;
+    const refreshToken = this.refreshToken();
+    if (!refreshToken) return throwError(() => new Error('Sin sesión'));
+    const remember = localStorage.getItem(REFRESH_TOKEN_KEY) !== null;
+    this.refreshing = this.http.post<LoginResponse>(`${environment.apiUrl}/auth/refresh`, { refreshToken }).pipe(
+      tap((tokens) => this.saveTokens(tokens, remember)),
+      map((tokens) => tokens.accessToken),
+      catchError((error) => {
+        this.endSession();
+        return throwError(() => error);
+      }),
+      finalize(() => (this.refreshing = null)),
+      shareReplay(1),
+    );
+    return this.refreshing;
+  }
+
+  /** Cierra la sesión solo en este navegador (sin llamar al backend): tokens inválidos o vencidos. */
+  endSession() {
+    this.clearTokens();
+    this.currentUser.set(null);
+  }
+
+  private refreshing: Observable<string> | null = null;
 
   private refreshToken(): string | null {
     return sessionStorage.getItem(REFRESH_TOKEN_KEY) ?? localStorage.getItem(REFRESH_TOKEN_KEY);
