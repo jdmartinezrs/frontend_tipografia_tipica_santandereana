@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CatalogFilterOptions, CatalogFilters, FontCatalogPage, FontItem } from './models/font-item';
+import { CatalogFilterOptions, CatalogFilters, FontCatalogPage, FontDetail, FontItem } from './models/font-item';
 
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
@@ -23,8 +23,9 @@ export class CatalogService {
     return this.http.get<CatalogFilterOptions>(`${environment.apiUrl}/catalogo/filtros`);
   }
 
-  getBySlug(slug: string): Observable<FontItem> {
-    return this.http.get<FontItem>(`${this.baseUrl}/${encodeURIComponent(slug)}`);
+  /** RF-09 · Ficha de una fuente publicada. */
+  getBySlug(slug: string): Observable<FontDetail> {
+    return this.http.get<FontDetail>(`${this.baseUrl}/${encodeURIComponent(slug)}`);
   }
 }
 

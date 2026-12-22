@@ -2,6 +2,12 @@ import { DOCUMENT } from '@angular/common';
 import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../../environments/environment';
 
+/** Nombre CSS único de la vista previa de un peso; la tarjeta y la ficha comparten la misma carga. */
+export function previewFamily(slug: string, weight: number, style: string): string {
+  const safe = slug.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'font';
+  return `tt-${safe}-${weight}-${style.toLowerCase()}`;
+}
+
 @Injectable({ providedIn: 'root' })
 export class FontLoader {
   private readonly document = inject(DOCUMENT);

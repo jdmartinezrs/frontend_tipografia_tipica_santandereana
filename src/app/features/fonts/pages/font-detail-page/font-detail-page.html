@@ -1,0 +1,150 @@
+<div class="mx-auto w-full max-w-7xl pb-10 text-brand-yellow">
+  <div class="flex justify-end">
+    <a routerLink="/fuentes" aria-label="Volver al catálogo" title="Volver al catálogo"
+      class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-yellow text-[#2b1b3d] shadow-md transition hover:bg-brand-yellow-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-yellow">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path d="M20 12H5M11 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </a>
+  </div>
+
+  @if (loading()) {
+    <p role="status" class="mt-16 text-center text-white/80">Cargando fuente…</p>
+  } @else if (notFound()) {
+    <div role="alert" class="mx-auto mt-16 max-w-xl rounded-2xl bg-white/10 p-8 text-center text-white">
+      <h1 class="text-lg font-semibold">No encontramos esta fuente.</h1>
+      <p class="mt-1 text-sm text-white/80">Puede que ya no esté publicada.</p>
+    </div>
+  } @else if (error()) {
+    <div class="mx-auto mt-16 max-w-xl rounded-2xl bg-white/10 p-8 text-center text-white">
+      <p role="alert">{{ error() }}</p>
+      <button type="button" class="mt-4 cursor-pointer rounded-full bg-brand-yellow px-5 py-2 font-semibold text-[#2b1b3d]" (click)="reload()">Reintentar</button>
+    </div>
+  } @else if (font(); as f) {
+    <header>
+      <h1 class="text-5xl leading-tight break-words md:text-6xl">{{ f.nombre }}</h1>
+      <p class="mt-2 text-sm">
+        Diseñada por {{ f.artista }}.
+        @if (single(); as w) { Peso único: {{ weightName(w) }} {{ formats() }} }
+        @else if (weights().length) { {{ weights().length }} pesos: {{ formats() }} }
+      </p>
+    </header>
+
+    @if (weights().length === 0) {
+      <p role="status" class="mt-8 rounded-xl bg-white/10 p-6 text-center text-white">Esta fuente aún no tiene pesos disponibles.</p>
+    } @else {
+      <label for="texto-prueba" class="sr-only">Texto de prueba</label>
+      <input id="texto-prueba" type="text" maxlength="200" placeholder="Escribe algo" [value]="text()" (input)="onText($event)"
+        class="mt-5 w-full rounded-sm bg-white/25 px-5 py-3 text-xl text-brand-yellow-soft outline-none placeholder:text-brand-yellow-soft/80 focus:ring-2 focus:ring-brand-yellow" />
+
+      @if (single(); as w) {
+        <div class="mt-6">
+          <ng-container [ngTemplateOutlet]="muestra" [ngTemplateOutletContext]="{ $implicit: w }" />
+        </div>
+      } @else {
+        @if (f.familia; as familia) {
+          <section aria-labelledby="familia-titulo" class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-md border border-brand-yellow/80 px-4 py-3">
+            <div>
+              <h2 id="familia-titulo" class="text-sm">Familia completa - {{ weights().length }} pesos</h2>
+              <p class="mt-1 flex flex-wrap items-baseline gap-x-2">
+                <strong class="text-2xl">{{ price(familia.precio) }}</strong>
+                @if (familia.ahorro > 0) {
+                  <s class="text-sm text-white/60"><span class="sr-only">Precio por separado: </span>{{ price(familia.sumaPesos) }}</s>
+                  <span class="text-sm">Ahorras {{ price(familia.ahorro) }}@if (familia.porcentajeAhorro > 0) { ({{ familia.porcentajeAhorro }}%) }</span>
+                }
+              </p>
+              @if (license(); as l) {
+                @if (l.precioExtra > 0) { <p class="mt-1 text-xs text-white/80">Con licencia {{ licenseName(l) }}: {{ price(familyTotal()) }}</p> }
+              }
+            </div>
+            <ng-container [ngTemplateOutlet]="botones" [ngTemplateOutletContext]="{ $implicit: false, que: 'la familia completa' }" />
+          </section>
+          <h2 class="mt-7 text-sm">O elige solo los pesos que necesitas</h2>
+        } @else {
+          <h2 class="mt-7 text-sm">Elige los pesos que necesitas</h2>
+        }
+
+        <ul class="mt-4 space-y-4">
+          @for (w of weights(); track w.id) {
+            <li class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1 sm:grid-cols-[auto_minmax(0,1fr)_7rem]">
+              <input type="checkbox" class="h-5 w-5 cursor-pointer accent-brand-yellow" [checked]="selectedIds().has(w.id)" (change)="toggle(w.id)"
+                [attr.aria-label]="f.nombre + ' ' + weightName(w) + ', ' + price(w.precio)" />
+              <ng-container [ngTemplateOutlet]="muestra" [ngTemplateOutletContext]="{ $implicit: w }" />
+              <p class="col-start-2 text-xl font-bold sm:col-start-3 sm:pt-8 sm:text-right">{{ price(w.precio) }}</p>
+            </li>
+          }
+        </ul>
+      }
+
+      <fieldset class="mt-8">
+        <legend class="text-sm">Licencia</legend>
+        @if (f.licencias.length === 0) {
+          <p class="mt-2 text-sm text-white/80">No hay licencias disponibles por ahora.</p>
+        } @else {
+          <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            @for (l of f.licencias; track l.id) {
+              <label class="flex cursor-pointer items-start gap-3 rounded-md border px-4 py-3" [class]="l.id === licenseId() ? 'border-brand-yellow bg-white/10' : 'border-white/25'">
+                <input type="radio" name="licencia" class="mt-1 accent-brand-yellow" [checked]="l.id === licenseId()" (change)="chooseLicense(l.id)" />
+                <span class="min-w-0">
+                  <span class="block font-semibold">{{ licenseName(l) }}</span>
+                  <span class="block text-xs text-white/80">{{ l.descripcion }}</span>
+                  <span class="mt-1 block text-xs">{{ l.precioExtra > 0 ? '+' + price(l.precioExtra) + (single() ? '' : ' por peso o por familia') : 'Sin costo adicional' }}</span>
+                </span>
+              </label>
+            }
+          </div>
+        }
+      </fieldset>
+
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-brand-yellow/60 pt-6">
+        <div aria-live="polite">
+          @if (single()) {
+            <p class="text-sm">Precio</p>
+            <p class="text-2xl font-bold">{{ price(selectedTotal()) }}</p>
+          } @else {
+            <p>{{ selectedIds().size }} {{ selectedIds().size === 1 ? 'seleccionado' : 'seleccionados' }} <strong>{{ price(selectedTotal()) }}</strong></p>
+            @if (familyIsCheaperBy() > 0) {
+              <p class="mt-1 text-xs text-white/90">La familia completa te cuesta {{ price(familyIsCheaperBy()) }} menos que estos pesos.</p>
+            }
+          }
+        </div>
+        <ng-container [ngTemplateOutlet]="botones" [ngTemplateOutletContext]="{ $implicit: selectedIds().size === 0, que: single() ? f.nombre : 'los pesos seleccionados' }" />
+      </div>
+      <p role="status" class="mt-3 min-h-5 text-right text-sm text-white">{{ notice() }}</p>
+    }
+
+    <div class="mt-8 grid gap-8 border-t border-brand-yellow/60 pt-6 md:grid-cols-[2fr_1fr]">
+      <section aria-labelledby="descripcion-titulo">
+        <h2 id="descripcion-titulo" class="text-lg font-semibold">Sobre la fuente</h2>
+        <p class="mt-2 text-sm leading-relaxed whitespace-pre-line text-white/90">{{ f.descripcion || 'Esta fuente aún no tiene descripción.' }}</p>
+        <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+          <dt>Categoría</dt><dd class="text-white/90">{{ f.categoria }}</dd>
+          @if (formats()) { <dt>Formatos</dt><dd class="text-white/90">{{ formats() }}</dd> }
+        </dl>
+      </section>
+      <section aria-labelledby="artista-titulo">
+        <h2 id="artista-titulo" class="text-lg font-semibold">Artista</h2>
+        <p class="mt-2 text-sm text-white">{{ f.artistaInfo.nombre }}@if (f.artistaInfo.pais) { · {{ f.artistaInfo.pais }} }</p>
+        @if (f.artistaInfo.biografia) { <p class="mt-2 text-sm leading-relaxed whitespace-pre-line text-white/90">{{ f.artistaInfo.biografia }}</p> }
+      </section>
+    </div>
+
+    <ng-template #muestra let-w>
+      <div class="min-w-0">
+        <p class="w-fit max-w-full truncate bg-brand-yellow px-5 py-1.5 text-sm text-black">{{ f.nombre }} {{ weightName(w) }}</p>
+        <p class="overflow-hidden bg-brand-yellow-soft px-5 py-3 text-2xl leading-snug text-ellipsis whitespace-nowrap text-black" data-muestra
+          [style.font-family]="sampleFamily(w)" [style.font-weight]="w.grosor" [style.font-style]="w.estilo === 'ITALICA' ? 'italic' : 'normal'">{{ sample() }}</p>
+        @if (sampleFailed(w)) { <p role="status" class="mt-1 text-xs text-white/80">Vista previa no disponible.</p> }
+      </div>
+    </ng-template>
+
+    <ng-template #botones let-disabled let-que="que">
+      <div class="flex flex-wrap gap-3">
+        <button type="button" [disabled]="disabled" (click)="buy()" [attr.aria-label]="'Añadir al carrito ' + que"
+          class="cursor-pointer rounded-full border-4 border-brand-yellow-soft bg-brand-yellow px-5 py-2 text-sm font-medium text-black shadow-md transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">Añadir al carrito</button>
+        <button type="button" [disabled]="disabled" (click)="buy()" [attr.aria-label]="'Comprar ahora ' + que"
+          class="cursor-pointer rounded-full bg-brand-yellow-soft px-6 py-2 text-sm font-medium text-black shadow-md transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">Comprar ahora</button>
+      </div>
+    </ng-template>
+  }
+</div>

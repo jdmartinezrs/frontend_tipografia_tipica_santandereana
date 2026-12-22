@@ -1,8 +1,9 @@
 import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FontItem, Variante } from '../../models/font-item';
-import { FontLoader } from '../../services/font-loader.service';
+import { FontLoader, previewFamily } from '../../services/font-loader.service';
 
-@Component({ selector: 'app-font-card', templateUrl: './font-card.html' })
+@Component({ selector: 'app-font-card', imports: [RouterLink], templateUrl: './font-card.html' })
 export class FontCard implements OnInit {
   private readonly fontLoader = inject(FontLoader);
   readonly font = input.required<FontItem>();
@@ -39,13 +40,11 @@ export class FontCard implements OnInit {
     if (!variant || !url) { this.loaded.set(false); this.failed.set(true); return; }
     const item = this.font();
     const weight = variant.grosor;
-    const styleKey = variant.estilo.toLowerCase();
     const style = variant.estilo === 'ITALICA' ? 'italic' : 'normal';
-    const family = `tt-${this.safeSlug(item.slug)}-${weight}-${styleKey}`;
+    const family = previewFamily(item.slug, weight, variant.estilo);
     this.loading.set(true); this.failed.set(false);
     this.fontLoader.load(family, url, weight, style).then(() => {
       this.familyName.set(family); this.loaded.set(true); this.loading.set(false);
     }, () => { this.failed.set(true); this.loading.set(false); });
   }
-  private safeSlug(slug: string): string { return slug.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'font'; }
 }
