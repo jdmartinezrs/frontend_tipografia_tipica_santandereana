@@ -41,7 +41,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 | RF-05 · Foto de perfil | En `develop` | [RF-05](docs/specs/RF-05-foto-perfil.md) |
 | RF-06 · Cierre de sesión por inactividad | En `develop` | [RF-06](docs/specs/RF-06-cierre-inactividad.md) |
 | RF-07 · Listado, búsqueda y filtrado de fuentes | En `develop` | [RF-07](docs/specs/RF-07-catalogo-fuentes.md) |
-| RF-09 · Detalle de fuente y opciones comerciales | En rama `feature/frontDetalleFuente` | [RF-09](docs/specs/RF-09-detalle-fuente.md) |
+| RF-09 · Detalle de fuente y opciones comerciales | En `develop` | [RF-09](docs/specs/RF-09-detalle-fuente.md) |
 | RNF-01 · Tratamiento de datos personales | En `develop` | [RNF-01](docs/specs/RNF-01-tratamiento-datos.md) |
 | Registro y administración de fuentes | En `develop` (anteriores a las specs) | — |
 
