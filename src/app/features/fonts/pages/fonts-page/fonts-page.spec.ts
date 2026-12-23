@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { CatalogService } from '../../catalog.service';
 import { FontCatalogPage, FontItem } from '../../models/font-item';
@@ -14,7 +15,7 @@ describe('FontsPage', () => {
       list: vi.fn().mockReturnValue(of({ content: [item], totalPages: 2, totalElements: 13 })),
       filterOptions: vi.fn().mockReturnValue(of({ categorias: [{ id: 3, nombre: 'Display' }], artistas: [{ id: 5, nombre: 'Ana' }], precioMin: 9000, precioMax: 45000 })),
     };
-    TestBed.configureTestingModule({ imports: [FontsPage], providers: [{ provide: CatalogService, useValue: catalog }] });
+    TestBed.configureTestingModule({ imports: [FontsPage], providers: [provideRouter([]), { provide: CatalogService, useValue: catalog }] });
     page = TestBed.createComponent(FontsPage).componentInstance;
   });
 

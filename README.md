@@ -41,6 +41,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 | RF-05 · Foto de perfil | En `develop` | [RF-05](docs/specs/RF-05-foto-perfil.md) |
 | RF-06 · Cierre de sesión por inactividad | En `develop` | [RF-06](docs/specs/RF-06-cierre-inactividad.md) |
 | RF-07 · Listado, búsqueda y filtrado de fuentes | En `develop` | [RF-07](docs/specs/RF-07-catalogo-fuentes.md) |
+| RF-09 · Detalle de fuente y opciones comerciales | En `develop` | [RF-09](docs/specs/RF-09-detalle-fuente.md) |
 | RNF-01 · Tratamiento de datos personales | En `develop` | [RNF-01](docs/specs/RNF-01-tratamiento-datos.md) |
 | Registro y administración de fuentes | En `develop` (anteriores a las specs) | — |
 
@@ -99,6 +100,13 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 - Un rango de precio inválido (desde mayor que hasta) se avisa sin consultar al servidor.
 - Sin coincidencias: "No encontramos fuentes con esos criterios" con el botón **Limpiar filtros**; sin fuentes publicadas: "Aún no hay fuentes publicadas".
 - Cada tarjeta carga la vista previa `woff2` desde Supabase y muestra el texto con esa fuente.
+
+### RF-09 · Detalle de fuente y opciones comerciales
+
+- **Pantalla:** `/fuentes/{slug}`, al pulsar una tarjeta del catálogo. Texto de prueba aplicado a todos los pesos, descripción, categoría, formatos y artista.
+- **Un solo peso:** una muestra y su precio. **Varios pesos:** oferta de familia completa con su ahorro y casillas para elegir pesos sueltos con el total.
+- **Licencias:** al elegir una, su precio extra se suma por cada peso o una vez por la familia.
+- "Añadir al carrito" y "Comprar ahora" avisan que el carrito aún no está disponible (es otro requisito).
 
 ### Administración de fuentes (administrador)
 

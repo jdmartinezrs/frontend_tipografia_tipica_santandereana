@@ -1,16 +1,16 @@
-<article class="@container flex h-[clamp(8.5rem,17vh,11rem)] min-w-0 flex-col overflow-hidden rounded-xl bg-gradient-to-b from-[#fff176] to-[#ffd54f] shadow-md transition hover:-translate-y-0.5 hover:shadow-lg">
+<article class="@container relative flex h-[clamp(8.5rem,17vh,11rem)] min-w-0 flex-col overflow-hidden rounded-xl bg-gradient-to-b from-[#fff176] to-[#ffd54f] shadow-md transition hover:-translate-y-0.5 hover:shadow-lg">
   <div class="flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden px-3">
     <span class="block max-w-full truncate whitespace-nowrap text-4xl leading-none text-black" [class.opacity-40]="loading() || (!loaded() && !failed())" [style.font-family]="fontFamily()" [style.font-weight]="fontWeight()" [style.font-style]="fontStyle()">{{ preview() }}</span>
   </div>
   <footer class="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-[#ffca28]/55 px-3 py-2 text-black">
     <div class="min-w-0 flex-1">
-      <p class="line-clamp-2 text-xs font-semibold leading-tight" [title]="font().nombre">{{ font().nombre }}</p>
+      <p class="line-clamp-2 text-xs font-semibold leading-tight" [title]="font().nombre"><a [routerLink]="['/fuentes', font().slug]" class="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand-yellow">{{ font().nombre }}</a></p>
       <p class="truncate text-[10px] leading-tight" [title]="font().artista">{{ font().artista }}</p>
     </div>
     <div class="ml-auto flex min-w-0 flex-col items-end gap-1 @[17rem]:flex-row @[17rem]:items-center @[17rem]:gap-x-2">
       <p class="shrink-0 text-[10px] leading-tight">Desde ${{ priceLabel() }}</p>
       @if (variants().length > 1) {
-        <select class="w-[4.5rem] shrink-0 rounded-full bg-white px-2 py-1 text-[10px] text-black outline-none" [attr.aria-label]="'Peso de ' + font().nombre" [value]="variants().indexOf(selected()!)" (change)="onVariantChange($event)">
+        <select class="relative z-10 w-[4.5rem] shrink-0 rounded-full bg-white px-2 py-1 text-[10px] text-black outline-none" [attr.aria-label]="'Peso de ' + font().nombre" [value]="variants().indexOf(selected()!)" (change)="onVariantChange($event)">
           @for (variant of variants(); track $index) { <option [value]="$index">{{ variantLabel(variant) }}</option> }
         </select>
       }

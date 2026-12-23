@@ -1,15 +1,16 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { FontLoader } from '../../services/font-loader.service';
 import { FontItem } from '../../models/font-item';
 import { FontCard } from './font-card';
 
 describe('FontCard', () => {
-  const item: FontItem = { id: 1, nombre: 'Fuente', slug: 'fuente-demo', artista: 'Artista', categoria: 'Display', precioDesde: 1000, previewUrl: 'https://storage.example/font.woff2', totalVariantes: 2 };
+  const item: FontItem = { id: 1, nombre: 'Fuente', slug: 'fuente-demo', artista: 'Artista', categoria: 'Display', precioDesde: 1000, previewUrl: 'https://storage.example/font.woff2', totalVariantes: 1, variantes: [{ id: 1, peso: 'Regular', grosor: 400, estilo: 'NORMAL', previewUrl: 'https://storage.example/font.woff2' }] };
   let load: ReturnType<typeof vi.fn>;
 
   it('aplica la familia cuando la vista previa termina de cargar', async () => {
     load = vi.fn().mockResolvedValue(undefined);
-    TestBed.configureTestingModule({ imports: [FontCard], providers: [{ provide: FontLoader, useValue: { load } }] });
+    TestBed.configureTestingModule({ imports: [FontCard], providers: [provideRouter([]), { provide: FontLoader, useValue: { load } }] });
     const fixture = TestBed.createComponent(FontCard);
     fixture.componentRef.setInput('font', item);
     fixture.componentRef.setInput('text', 'Mi texto');
@@ -19,11 +20,12 @@ describe('FontCard', () => {
     expect(load).toHaveBeenCalledWith('tt-fuente-demo-400-normal', item.previewUrl, 400, 'normal');
     expect(fixture.nativeElement.querySelector('span').style.fontFamily).toContain('tt-fuente-demo-400-normal');
     expect(fixture.nativeElement.textContent).toContain('Mi texto');
+    expect(fixture.nativeElement.querySelector('a').getAttribute('href')).toBe('/fuentes/fuente-demo'); // RF-09 RN-1
   });
 
   it('usa respaldo y muestra aviso accesible cuando falla la carga', async () => {
     load = vi.fn().mockRejectedValue(new Error('failed'));
-    TestBed.configureTestingModule({ imports: [FontCard], providers: [{ provide: FontLoader, useValue: { load } }] });
+    TestBed.configureTestingModule({ imports: [FontCard], providers: [provideRouter([]), { provide: FontLoader, useValue: { load } }] });
     const fixture = TestBed.createComponent(FontCard);
     fixture.componentRef.setInput('font', item);
     fixture.detectChanges();
@@ -35,7 +37,7 @@ describe('FontCard', () => {
 
   it('mantiene altura fija con y sin selector de variante', () => {
     load = vi.fn().mockResolvedValue(undefined);
-    TestBed.configureTestingModule({ imports: [FontCard], providers: [{ provide: FontLoader, useValue: { load } }] });
+    TestBed.configureTestingModule({ imports: [FontCard], providers: [provideRouter([]), { provide: FontLoader, useValue: { load } }] });
     const withoutSelector = TestBed.createComponent(FontCard);
     withoutSelector.componentRef.setInput('font', item);
     withoutSelector.detectChanges();
