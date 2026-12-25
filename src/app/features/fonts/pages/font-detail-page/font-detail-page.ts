@@ -1,14 +1,17 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, map, merge, of, Subject, switchMap, tap } from 'rxjs';
+import { formatPrice } from '../../../../shared/utils/price';
+import { apiErrorMessage } from '../../../auth/services/password-recovery.service';
+import { CartService } from '../../../cart/services/cart.service';
 import { CatalogService } from '../../catalog.service';
 import { FontDetail, LicenseOption, WeightOption } from '../../models/font-item';
 import { FontLoader, previewFamily } from '../../services/font-loader.service';
 
 const SAMPLE = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.';
-const PENDING_CART = 'El carrito de compras estará disponible próximamente.';
 
 /** RF-09 · Ficha de una fuente: pesos, oferta de familia, licencias, artista y descripción. */
 @Component({
@@ -20,6 +23,8 @@ export class FontDetailPage {
   private readonly catalog = inject(CatalogService);
   private readonly fontLoader = inject(FontLoader);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly cart = inject(CartService);
   private readonly retry = new Subject<void>();
 
   readonly font = signal<FontDetail | null>(null);
@@ -28,6 +33,8 @@ export class FontDetailPage {
   readonly error = signal('');
   readonly text = signal('');
   readonly notice = signal('');
+  readonly adding = signal(false);
+  readonly cartError = signal('');
   readonly selectedIds = signal<ReadonlySet<number>>(new Set());
   readonly licenseId = signal<number | null>(null);
   /** Familia CSS ya cargada de cada peso; null si su muestra no se pudo cargar. */
@@ -42,7 +49,12 @@ export class FontDetailPage {
 
   /** RN-7 · La licencia se suma una vez por cada peso y una sola vez por la familia. */
   readonly familyTotal = computed(() => (this.font()?.familia?.precio ?? 0) + this.extra());
-  readonly selectedTotal = computed(() =>
+  /** RF-12 RN-12 · Todos los pesos cuentan como familia, salvo que esta cueste más que por separado. */
+  readonly completesFamily = computed(() => {
+    const family = this.font()?.familia;
+    return !!family && family.precio <= family.sumaPesos && this.weights().every((w) => this.selectedIds().has(w.id));
+  });
+  readonly selectedTotal = computed(() => this.completesFamily() ? this.familyTotal() :
     this.weights().filter((w) => this.selectedIds().has(w.id)).reduce((sum, w) => sum + w.precio + this.extra(), 0));
   /** Cuánto se ahorra llevando la familia en vez de los pesos elegidos (0 si no conviene). */
   readonly familyIsCheaperBy = computed(() => (this.font()?.familia ? Math.max(0, this.selectedTotal() - this.familyTotal()) : 0));
@@ -50,7 +62,7 @@ export class FontDetailPage {
   constructor() {
     const slug$ = this.route.paramMap.pipe(map((params) => params.get('slug') ?? ''));
     merge(slug$, this.retry.pipe(map(() => this.route.snapshot.paramMap.get('slug') ?? ''))).pipe(
-      tap(() => { this.loading.set(true); this.notFound.set(false); this.error.set(''); this.notice.set(''); this.font.set(null); }),
+      tap(() => { this.loading.set(true); this.notFound.set(false); this.error.set(''); this.clearNotice(); this.font.set(null); }),
       switchMap((slug) => this.catalog.getBySlug(slug).pipe(
         catchError((error: { status?: number }) => {
           if (error?.status === 404) this.notFound.set(true);
@@ -64,7 +76,7 @@ export class FontDetailPage {
 
   reload(): void { this.retry.next(); }
   onText(event: Event): void { this.text.set((event.target as HTMLInputElement).value); }
-  price(value: number): string { return `$${value.toLocaleString('es-CO')}`; }
+  readonly price = formatPrice;
   weightName(w: WeightOption): string { return `${w.peso}${w.estilo === 'ITALICA' ? ' Cursiva' : ''}`; }
   licenseName(l: LicenseOption): string { return l.tipo.charAt(0) + l.tipo.slice(1).toLowerCase(); }
   sampleFamily(w: WeightOption): string { const f = this.families()[w.id]; return f ? `"${f}", sans-serif` : 'sans-serif'; }
@@ -74,13 +86,33 @@ export class FontDetailPage {
     const next = new Set(this.selectedIds());
     if (!next.delete(id)) next.add(id);
     this.selectedIds.set(next);
-    this.notice.set('');
+    this.clearNotice();
   }
 
-  chooseLicense(id: number): void { this.licenseId.set(id); this.notice.set(''); }
+  chooseLicense(id: number): void { this.licenseId.set(id); this.clearNotice(); }
 
-  /** RN-9 · El carrito y el pago son otro requisito. */
-  buy(): void { this.notice.set(PENDING_CART); }
+  /** RF-12 y RF-13 · Envía solo identificadores; el servidor pone los precios. "Comprar ahora" abre el carrito. */
+  addToCart(wholeFamily: boolean, buyNow: boolean): void {
+    const family = wholeFamily || this.completesFamily();
+    const font = this.font();
+    const licenciaId = this.licenseId();
+    if (!font || licenciaId === null || this.adding()) return;
+    const replaces = family && !!this.cart.cart()?.items.some((i) => i.tipografiaId === font.id && i.tipo === 'PESO');
+    this.clearNotice();
+    this.adding.set(true);
+    this.cart.add({ tipografiaId: font.id, licenciaId, ...(family ? { familia: true as const } : { varianteIds: [...this.selectedIds()] }) }).subscribe({
+      next: (cart) => {
+        this.adding.set(false);
+        const completed = !family && cart.items.some((i) => i.tipografiaId === font.id && i.tipo === 'FAMILIA');
+        if (buyNow) void this.router.navigateByUrl('/carrito');
+        else if (completed) this.notice.set('Con estos pesos completaste la familia: ahora la llevas a precio de familia.');
+        else this.notice.set(replaces ? 'La familia completa reemplazó los pesos sueltos que tenías en el carrito.' : 'Añadido al carrito.');
+      },
+      error: (e: HttpErrorResponse) => { this.adding.set(false); this.cartError.set(apiErrorMessage(e, 'No se pudo añadir al carrito. Inténtalo de nuevo.')); },
+    });
+  }
+
+  private clearNotice(): void { this.notice.set(''); this.cartError.set(''); }
 
   private show(font: FontDetail): void {
     this.families.set({});
