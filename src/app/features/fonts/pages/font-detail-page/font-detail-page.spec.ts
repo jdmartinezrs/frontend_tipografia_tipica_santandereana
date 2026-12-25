@@ -1,6 +1,8 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import { CartService } from '../../../cart/services/cart.service';
 import { CatalogService } from '../../catalog.service';
 import { FontDetail, WeightOption } from '../../models/font-item';
 import { FontLoader } from '../../services/font-loader.service';
@@ -21,6 +23,8 @@ const single: FontDetail = { ...family, nombre: 'Jaro', variantes: [weight(20, '
 describe('FontDetailPage', () => {
   let getBySlug: ReturnType<typeof vi.fn>;
   let load: ReturnType<typeof vi.fn>;
+  let add: ReturnType<typeof vi.fn>;
+  const cart = signal<unknown>(null);
 
   async function render(response: Observable<FontDetail>) {
     getBySlug = vi.fn().mockReturnValue(response);
@@ -30,6 +34,7 @@ describe('FontDetailPage', () => {
       providers: [
         provideRouter([]),
         { provide: CatalogService, useValue: { getBySlug } },
+        { provide: CartService, useValue: { cart, add } },
         { provide: FontLoader, useValue: { load } },
         { provide: ActivatedRoute, useValue: { paramMap: new BehaviorSubject(params), snapshot: { paramMap: params } } },
       ],
@@ -42,7 +47,7 @@ describe('FontDetailPage', () => {
     return { fixture, el, page: fixture.componentInstance, text: () => el.textContent!.replace(/\s+/g, ' ') };
   }
 
-  beforeEach(() => { load = vi.fn().mockResolvedValue(undefined); });
+  beforeEach(() => { load = vi.fn().mockResolvedValue(undefined); add = vi.fn().mockReturnValue(of({ items: [] })); cart.set(null); });
 
   it('CA-1 · muestra descripción, artista, categoría y formatos', async () => {
     const { text } = await render(of(family));
@@ -81,7 +86,7 @@ describe('FontDetailPage', () => {
     page.toggle(11);
     fixture.detectChanges();
     expect(text()).toContain('2 seleccionados $55');
-    expect(text()).toContain('La familia completa te cuesta $5 menos');
+    expect(text()).toContain('Te conviene la familia completa. Te cuesta $5 menos que estos pesos.');
     page.toggle(10);
     page.toggle(11);
     fixture.detectChanges();
@@ -116,11 +121,74 @@ describe('FontDetailPage', () => {
     expect(text()).toContain('Vista previa no disponible.');
   });
 
-  it('RN-9 · avisa que el carrito aún no está disponible', async () => {
-    const { fixture, el, text } = await render(of(single));
-    el.querySelector<HTMLButtonElement>('[aria-label="Añadir al carrito Jaro"]')!.click();
+  it('RF-12 · añade los pesos elegidos con su licencia, sin enviar precios', async () => {
+    const { fixture, el, page, text } = await render(of(family));
+    page.toggle(11);
+    page.chooseLicense(2);
     fixture.detectChanges();
-    expect(text()).toContain('El carrito de compras estará disponible próximamente.');
+    el.querySelector<HTMLButtonElement>('[aria-label="Añadir al carrito los pesos seleccionados"]')!.click();
+    fixture.detectChanges();
+    expect(add).toHaveBeenCalledWith({ tipografiaId: 1, licenciaId: 2, varianteIds: [10, 11] });
+    expect(text()).toContain('Añadido al carrito.');
+    expect(el.querySelector('a[href="/carrito"]')).not.toBeNull();
+  });
+
+  it('RN-12 · elegir todos los pesos cobra y añade la familia completa', async () => {
+    const { fixture, el, page, text } = await render(of(family));
+    page.chooseLicense(2);
+    page.toggle(11);
+    page.toggle(12);
+    fixture.detectChanges();
+    expect(text()).toContain('3 seleccionados $65');
+    expect(text()).toContain('Elegiste todos los pesos. Pagas $65, el precio de la familia completa, en vez de $120.');
+    el.querySelector<HTMLButtonElement>('[aria-label="Añadir al carrito los pesos seleccionados"]')!.click();
+    expect(add).toHaveBeenCalledWith({ tipografiaId: 1, licenciaId: 2, familia: true });
+  });
+
+  it('RN-12 · no convierte si la familia cuesta más que los pesos', async () => {
+    const { page } = await render(of({ ...family, familia: { precio: 80, sumaPesos: 75, ahorro: 0, porcentajeAhorro: 0 } }));
+    page.toggle(11);
+    page.toggle(12);
+    expect(page.selectedTotal()).toBe(75);
+  });
+
+  it('RN-12 · avisa si el peso añadido completa la familia del carrito', async () => {
+    add.mockReturnValue(of({ items: [{ tipografiaId: 1, tipo: 'FAMILIA' }] }));
+    const { fixture, el, text } = await render(of(family));
+    el.querySelector<HTMLButtonElement>('[aria-label="Añadir al carrito los pesos seleccionados"]')!.click();
+    fixture.detectChanges();
+    expect(text()).toContain('completaste la familia');
+  });
+
+  it('RF-14 · sugiere la familia junto a los pesos, también si cuesta lo mismo', async () => {
+    const { fixture, el, page, text } = await render(of({ ...family, familia: { ...family.familia!, precio: 55 } }));
+    expect(el.querySelector('[data-aviso-familia]')).toBeNull();
+    page.toggle(11);
+    fixture.detectChanges();
+    expect(text()).toContain('Llevas todos los pesos por el mismo precio.');
+    [...el.querySelectorAll('button')].find((b) => b.textContent!.includes('Llevar la familia'))!.click();
+    expect(add).toHaveBeenCalledWith({ tipografiaId: 1, licenciaId: 1, familia: true });
+  });
+
+  it('RF-13 · avisa cuando la familia reemplaza los pesos del carrito', async () => {
+    cart.set({ items: [{ tipografiaId: 1, tipo: 'PESO' }] });
+    const { fixture, el, text } = await render(of(family));
+    el.querySelector<HTMLButtonElement>('[aria-label="Añadir al carrito la familia completa"]')!.click();
+    fixture.detectChanges();
+    expect(add).toHaveBeenCalledWith({ tipografiaId: 1, licenciaId: 1, familia: true });
+    expect(text()).toContain('reemplazó los pesos sueltos');
+  });
+
+  it('"Comprar ahora" abre el carrito y un rechazo muestra el motivo', async () => {
+    const { fixture, el, text } = await render(of(single));
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const buy = () => { el.querySelector<HTMLButtonElement>('[aria-label="Comprar ahora Jaro"]')!.click(); fixture.detectChanges(); };
+    buy();
+    expect(navigate).toHaveBeenCalledWith('/carrito');
+    add.mockReturnValue(throwError(() => ({ status: 409, error: { mensaje: 'Ya tienes la familia completa' } })));
+    buy();
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(text()).toContain('Ya tienes la familia completa');
   });
 
   it('RN-1 · una fuente que no existe muestra su aviso', async () => {

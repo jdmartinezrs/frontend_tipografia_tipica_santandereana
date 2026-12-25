@@ -1,8 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, effect, inject, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { UserAvatar } from '../../../shared/components/user-avatar/user-avatar';
 import { Dialog } from '@angular/cdk/dialog';
 import { AuthService } from '../../../features/auth/services/auth.service';
+import { CartService } from '../../../features/cart/services/cart.service';
 import { LogoutConfirmDialog } from '../../../features/auth/components/logout-confirm-dialog/logout-confirm-dialog';
 
 @Component({
@@ -17,6 +18,19 @@ export class MainHeader {
 
   readonly currentUser = this.auth.currentUser;
   readonly isCliente = this.auth.isCliente;
+  private readonly cart = inject(CartService);
+  readonly fontCount = this.cart.fontCount;
+
+  constructor() {
+    // RF-12 · Cada cliente ve su propio carrito; al cambiar o cerrar la sesión se olvida el anterior.
+    let userId: number | null = null;
+    effect(() => {
+      const id = this.isCliente() ? (this.currentUser()?.usuarioId ?? null) : null;
+      if (id === userId) return;
+      userId = id;
+      untracked(() => { this.cart.clear(); if (id !== null) this.cart.load().subscribe({ error: () => undefined }); });
+    });
+  }
 
   confirmLogout(): void {
     const dialogRef = this.dialog.open<boolean>(LogoutConfirmDialog, {

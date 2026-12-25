@@ -1,0 +1,119 @@
+<div class="mx-auto w-full max-w-7xl pb-10 text-brand-yellow">
+  <div class="flex items-start justify-between gap-4">
+    <h1 class="text-5xl leading-tight md:text-6xl">Mi carrito</h1>
+    <a routerLink="/fuentes" aria-label="Volver al catálogo" title="Volver al catálogo"
+      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-yellow text-[#2b1b3d] shadow-md transition hover:bg-brand-yellow-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-yellow">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path d="M20 12H5M11 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </a>
+  </div>
+
+  @if (loadError()) {
+    <div class="mx-auto mt-12 max-w-xl rounded-2xl bg-white/10 p-8 text-center text-white">
+      <p role="alert">{{ loadError() }}</p>
+      <button type="button" class="mt-4 cursor-pointer rounded-full bg-brand-yellow px-5 py-2 font-semibold text-[#2b1b3d]" (click)="reload()">Reintentar</button>
+    </div>
+  } @else if (!cart()) {
+    <p role="status" class="mt-16 text-center text-white/80">Cargando tu carrito…</p>
+  } @else if (cart(); as c) {
+    @if (error()) { <p role="alert" class="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-900">{{ error() }}</p> }
+
+    @if (c.items.length === 0) {
+      <div class="mx-auto mt-12 max-w-xl rounded-2xl bg-white/10 p-8 text-center text-white">
+        <h2 class="text-lg font-semibold">Tu carrito está vacío.</h2>
+        <p class="mt-1 text-sm text-white/80">Explora el catálogo y agrega los pesos o familias que te gusten.</p>
+        <a routerLink="/fuentes" class="mt-5 inline-block rounded-full bg-brand-yellow px-6 py-2 font-semibold text-[#2b1b3d]">Explorar fuentes</a>
+      </div>
+    } @else {
+      <div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div class="space-y-5">
+          @for (s of c.sugerencias; track s.tipografiaId) {
+            <section [attr.aria-label]="'Sugerencia para ' + s.nombre" class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-brand-yellow bg-white/10 px-5 py-4">
+              <div class="min-w-0">
+                <p class="font-semibold">Llévate la familia completa de {{ s.nombre }}@if (s.ahorro > 0) { y ahorra {{ price(s.ahorro) }} }</p>
+                <p class="mt-1 text-sm text-white/90">
+                  Llevas {{ s.pesosElegidos }} {{ s.pesosElegidos === 1 ? 'peso' : 'pesos' }} por {{ price(s.totalPesos) }}. Los {{ s.pesosFamilia }} de la familia cuestan {{ price(s.totalFamilia) }}, con licencia incluida.
+                </p>
+              </div>
+              <button type="button" [disabled]="saving()" (click)="takeFamily(s)"
+                class="cursor-pointer rounded-full bg-brand-yellow px-5 py-2 text-sm font-semibold text-[#2b1b3d] shadow-md transition hover:brightness-105 disabled:cursor-default disabled:opacity-50">Cambiar a familia</button>
+            </section>
+          }
+
+          <ul class="space-y-5" aria-label="Productos del carrito">
+            @for (item of c.items; track item.id) {
+              <li class="rounded-3xl bg-gradient-to-b from-brand-yellow to-brand-gold px-5 py-5 text-[#2b1b3d] shadow-xl sm:px-7">
+                <div class="flex items-start gap-3 sm:gap-4">
+                  <div class="flex min-w-0 flex-1 flex-wrap items-start gap-x-5 gap-y-3">
+                  <a [routerLink]="['/fuentes', item.slug]" [title]="'Ver ' + item.nombre"
+                    class="block w-52 max-w-full truncate rounded-md bg-brand-yellow-soft px-4 py-3 text-2xl leading-snug hover:brightness-105"
+                    [style.font-family]="fontFamily(item, item.pesos[0])" [style.font-weight]="item.pesos[0]?.grosor" [style.font-style]="item.pesos[0]?.estilo === 'ITALICA' ? 'italic' : 'normal'">{{ item.nombre }}</a>
+                  <div class="min-w-40 flex-1">
+                    <h2 class="font-semibold break-words">{{ item.tipo === 'FAMILIA' ? 'Familia completa' : item.pesos.length ? 'Peso ' + weightName(item.pesos[0]) : 'Peso suelto' }}</h2>
+                    <p class="text-sm">@if (item.tipo === 'FAMILIA' && item.pesos.length) { {{ item.pesos.length }} pesos · }{{ item.artista }}</p>
+                    @if (item.formatos.length) { <p class="text-xs">{{ item.formatos.join(', ') }}</p> }
+                  </div>
+                  </div>
+                  @if (item.pesos.length) {
+                    <p class="text-right">
+                      <strong class="block text-2xl leading-tight">{{ price(item.precioBase) }}</strong>
+                      @if (item.precioAnterior !== null) { <s class="text-sm opacity-70"><span class="sr-only">Precio por separado: </span>{{ price(item.precioAnterior) }}</s> }
+                    </p>
+                  }
+                  <button type="button" [disabled]="saving()" (click)="remove(item)" [attr.aria-label]="'Quitar ' + describe(item) + ' del carrito'" title="Quitar"
+                    class="-mt-1 -mr-2 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition hover:bg-brand-yellow-soft disabled:cursor-default disabled:opacity-50">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke-linecap="round" /></svg>
+                  </button>
+                </div>
+
+                @if (item.aviso) { <p role="status" class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-900">{{ item.aviso }}</p> }
+
+                @if (item.pesos.length) {
+                  <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+                    <label class="block w-full max-w-xs text-sm font-medium">Licencia
+                      <select [disabled]="saving()" (change)="changeLicense(item, $event)" [attr.aria-label]="'Licencia de ' + describe(item)"
+                        class="mt-1 block w-full cursor-pointer rounded-lg bg-brand-yellow-soft px-3 py-2.5 text-base outline-none focus:ring-2 focus:ring-[#2b1b3d]">
+                        @if (!licenseAvailable(item)) { <option value="" selected disabled>Elige una licencia</option> }
+                        @for (l of c.licencias; track l.id) {
+                          <option [value]="l.id" [selected]="l.id === item.licenciaId">{{ licenseName(l) }} {{ l.precioExtra > 0 ? '+' + price(l.precioExtra) : '(sin costo)' }}</option>
+                        }
+                      </select>
+                    </label>
+                    @if (item.tipo === 'FAMILIA') {
+                      <button type="button" (click)="toggle(item.id)" [attr.aria-expanded]="expanded().has(item.id)" [attr.aria-controls]="'pesos-' + item.id"
+                        class="cursor-pointer rounded-full bg-brand-yellow-soft px-6 py-2 text-sm font-medium shadow-md transition hover:brightness-105">{{ expanded().has(item.id) ? 'Ocultar pesos' : 'Ver pesos' }}</button>
+                    }
+                  </div>
+                  @if (item.tipo === 'FAMILIA' && expanded().has(item.id)) {
+                    <ul [id]="'pesos-' + item.id" class="mt-4 flex flex-wrap gap-3">
+                      @for (w of item.pesos; track w.id) {
+                        <li class="max-w-full truncate rounded-md bg-brand-yellow-soft px-4 py-2 text-lg" [style.font-family]="fontFamily(item, w)"
+                          [style.font-weight]="w.grosor" [style.font-style]="w.estilo === 'ITALICA' ? 'italic' : 'normal'">{{ item.nombre }} {{ weightName(w) }}</li>
+                      }
+                    </ul>
+                  }
+                }
+              </li>
+            }
+          </ul>
+        </div>
+
+        <section aria-labelledby="resumen-titulo" class="rounded-3xl bg-gradient-to-b from-brand-yellow to-brand-gold px-6 py-6 text-[#2b1b3d] shadow-xl lg:sticky lg:top-0">
+          <h2 id="resumen-titulo" class="text-xl font-semibold">Resumen</h2>
+          <dl class="mt-4 space-y-1.5 text-sm" [class.opacity-60]="saving()">
+            <div class="flex justify-between gap-4"><dt>Fuentes</dt><dd class="font-bold">{{ price(c.resumen.productos) }}</dd></div>
+            <div class="flex justify-between gap-4"><dt>Licencias</dt><dd class="font-bold">{{ price(c.resumen.licencias) }}</dd></div>
+            <div class="flex items-baseline justify-between gap-4 border-t border-[#2b1b3d]/60 pt-3"><dt class="text-lg">Total</dt><dd class="text-3xl font-bold" data-total>{{ price(c.resumen.total) }}</dd></div>
+          </dl>
+          @if (c.resumen.ahorro > 0) { <p class="mt-2 text-sm">Ahorras {{ price(c.resumen.ahorro) }} por llevar familias completas.</p> }
+          @if (hasUnavailable()) { <p class="mt-3 text-sm font-medium">Revisa los productos con aviso antes de pagar.</p> }
+          <button type="button" [disabled]="!canPay()" (click)="pay()"
+            class="mt-5 w-full cursor-pointer rounded-full bg-brand-yellow-soft px-6 py-2.5 font-semibold shadow-md transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">Ir a pagar</button>
+          <a routerLink="/fuentes" class="mt-3 block w-full rounded-full border border-[#2b1b3d] px-6 py-2.5 text-center font-semibold transition hover:bg-brand-yellow-soft/40">Seguir explorando</a>
+        </section>
+      </div>
+    }
+    <p role="status" class="mt-4 min-h-5 text-sm text-white">{{ notice() }}</p>
+  }
+</div>

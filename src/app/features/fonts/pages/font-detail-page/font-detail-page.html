@@ -57,7 +57,7 @@
                 @if (l.precioExtra > 0) { <p class="mt-1 text-xs text-white/80">Con licencia {{ licenseName(l) }}: {{ price(familyTotal()) }}</p> }
               }
             </div>
-            <ng-container [ngTemplateOutlet]="botones" [ngTemplateOutletContext]="{ $implicit: false, que: 'la familia completa' }" />
+            <ng-container [ngTemplateOutlet]="botones" [ngTemplateOutletContext]="{ $implicit: false, que: 'la familia completa', familia: true }" />
           </section>
           <h2 class="mt-7 text-sm">O elige solo los pesos que necesitas</h2>
         } @else {
@@ -74,6 +74,23 @@
             </li>
           }
         </ul>
+
+        <!-- RF-14 y RN-12 · Junto a los pesos, para que se vea al elegirlos -->
+        <div aria-live="polite">
+          @if (completesFamily()) {
+            <p class="mt-5 rounded-md border border-brand-yellow bg-white/10 px-4 py-3 text-sm" data-aviso-familia>
+              <strong>Elegiste todos los pesos.</strong> Pagas {{ price(familyTotal()) }}, el precio de la familia completa@if (separateTotal() > familyTotal()) {, en vez de {{ price(separateTotal()) }}}.
+            </p>
+          } @else if (suggestsFamily()) {
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-brand-yellow bg-white/10 px-4 py-3 text-sm" data-aviso-familia>
+              <p><strong>Te conviene la familia completa.</strong>
+                @if (familyIsCheaperBy() > 0) { Te cuesta {{ price(familyIsCheaperBy()) }} menos que estos pesos. } @else { Llevas todos los pesos por el mismo precio. }
+              </p>
+              <button type="button" [disabled]="adding() || licenseId() === null" (click)="addToCart(true, false)"
+                class="cursor-pointer rounded-full bg-brand-yellow px-5 py-2 font-semibold text-black shadow-md transition hover:brightness-105 disabled:cursor-default disabled:opacity-50">Llevar la familia</button>
+            </div>
+          }
+        </div>
       }
 
       <fieldset class="mt-8">
@@ -103,14 +120,14 @@
             <p class="text-2xl font-bold">{{ price(selectedTotal()) }}</p>
           } @else {
             <p>{{ selectedIds().size }} {{ selectedIds().size === 1 ? 'seleccionado' : 'seleccionados' }} <strong>{{ price(selectedTotal()) }}</strong></p>
-            @if (familyIsCheaperBy() > 0) {
-              <p class="mt-1 text-xs text-white/90">La familia completa te cuesta {{ price(familyIsCheaperBy()) }} menos que estos pesos.</p>
-            }
+            @if (completesFamily()) { <p class="mt-1 text-xs text-white/90">Precio de la familia completa.</p> }
           }
         </div>
-        <ng-container [ngTemplateOutlet]="botones" [ngTemplateOutletContext]="{ $implicit: selectedIds().size === 0, que: single() ? f.nombre : 'los pesos seleccionados' }" />
+        <ng-container [ngTemplateOutlet]="botones" [ngTemplateOutletContext]="{ $implicit: selectedIds().size === 0, que: single() ? f.nombre : 'los pesos seleccionados', familia: false }" />
       </div>
-      <p role="status" class="mt-3 min-h-5 text-right text-sm text-white">{{ notice() }}</p>
+      <!-- Pegado al borde inferior: los botones de arriba también muestran su resultado -->
+      @if (cartError()) { <p role="alert" class="sticky bottom-0 z-20 mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-900 shadow-lg">{{ cartError() }}</p> }
+      <p role="status" class="sticky bottom-0 z-20 mt-3 min-h-5 text-right text-sm text-white" [class]="notice() ? 'rounded-xl bg-brand-purple-dark px-4 py-3 shadow-lg ring-1 ring-brand-yellow' : ''">{{ notice() }} @if (notice()) { <a routerLink="/carrito" class="font-semibold text-brand-yellow underline underline-offset-2">Ver carrito</a> }</p>
     }
 
     <div class="mt-8 grid gap-8 border-t border-brand-yellow/60 pt-6 md:grid-cols-[2fr_1fr]">
@@ -138,11 +155,11 @@
       </div>
     </ng-template>
 
-    <ng-template #botones let-disabled let-que="que">
+    <ng-template #botones let-disabled let-que="que" let-familia="familia">
       <div class="flex flex-wrap gap-3">
-        <button type="button" [disabled]="disabled" (click)="buy()" [attr.aria-label]="'Añadir al carrito ' + que"
+        <button type="button" [disabled]="disabled || adding() || licenseId() === null" (click)="addToCart(familia, false)" [attr.aria-label]="'Añadir al carrito ' + que"
           class="cursor-pointer rounded-full border-4 border-brand-yellow-soft bg-brand-yellow px-5 py-2 text-sm font-medium text-black shadow-md transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">Añadir al carrito</button>
-        <button type="button" [disabled]="disabled" (click)="buy()" [attr.aria-label]="'Comprar ahora ' + que"
+        <button type="button" [disabled]="disabled || adding() || licenseId() === null" (click)="addToCart(familia, true)" [attr.aria-label]="'Comprar ahora ' + que"
           class="cursor-pointer rounded-full bg-brand-yellow-soft px-6 py-2 text-sm font-medium text-black shadow-md transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">Comprar ahora</button>
       </div>
     </ng-template>

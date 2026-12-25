@@ -9,17 +9,18 @@
   }
 
   @if (isCliente()) {
-  <button
-    type="button"
-    class="bg-brand-yellow-soft flex w-28 justify-center rounded-full px-4 py-2 shadow-md"
-    aria-label="Carrito"
+  <a
+    routerLink="/carrito"
+    class="bg-brand-yellow-soft flex min-w-28 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-[#2b1b3d] shadow-md transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b1b3d]"
+    [attr.aria-label]="'Carrito, ' + fontCount() + (fontCount() === 1 ? ' fuente' : ' fuentes')"
   >
-    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <circle cx="9" cy="20" r="1.5" />
       <circle cx="18" cy="20" r="1.5" />
       <path d="M2 3h3l2.5 12h11l2-8H6" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
-  </button>
+    @if (fontCount() > 0) { <span>{{ fontCount() }} {{ fontCount() === 1 ? 'Fuente' : 'Fuentes' }}</span> }
+  </a>
   }
 
   @if (currentUser()) {

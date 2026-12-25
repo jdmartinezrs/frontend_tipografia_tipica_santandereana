@@ -43,6 +43,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 | RF-07 · Listado, búsqueda y filtrado de fuentes | En `develop` | [RF-07](docs/specs/RF-07-catalogo-fuentes.md) |
 | RF-09 · Detalle de fuente y opciones comerciales | En `develop` | [RF-09](docs/specs/RF-09-detalle-fuente.md) |
 | RF-10 · Perfil público del artista | En `develop` | [RF-10](docs/specs/RF-10-perfil-artista.md) |
+| RF-12 a RF-15 · Carrito de compras | En `develop` | [RF-12-15](docs/specs/RF-12-15-carrito.md) |
 | RNF-01 · Tratamiento de datos personales | En `develop` | [RNF-01](docs/specs/RNF-01-tratamiento-datos.md) |
 | Registro y administración de fuentes | En `develop` (anteriores a las specs) | — |
 
@@ -96,7 +97,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 
 ### RF-07 · Listado, búsqueda y filtrado de fuentes
 
-- **Pantalla:** `/fuentes`. 12 tarjetas por página con navegación Anterior/Siguiente.
+- **Pantalla:** `/fuentes`. 12 tarjetas por página, las recién agregadas primero, con navegación Anterior/Siguiente.
 - **Búsqueda** por nombre y **filtros** de categoría, artista y precio (desde / hasta), combinables. Se aplican 300 ms después del último cambio y vuelven a la página 1; muestra cuántas fuentes coinciden.
 - Un rango de precio inválido (desde mayor que hasta) se avisa sin consultar al servidor.
 - Sin coincidencias: "No encontramos fuentes con esos criterios" con el botón **Limpiar filtros**; sin fuentes publicadas: "Aún no hay fuentes publicadas".
@@ -107,17 +108,27 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 - **Pantalla:** `/fuentes/{slug}`, al pulsar una tarjeta del catálogo. Texto de prueba aplicado a todos los pesos, descripción, categoría, formatos y artista.
 - **Un solo peso:** una muestra y su precio. **Varios pesos:** oferta de familia completa con su ahorro y casillas para elegir pesos sueltos con el total.
 - **Licencias:** al elegir una, su precio extra se suma por cada peso o una vez por la familia.
-- "Añadir al carrito" y "Comprar ahora" avisan que el carrito aún no está disponible (es otro requisito).
+- **"Añadir al carrito"** agrega los pesos elegidos o la familia con la licencia seleccionada; **"Comprar ahora"** además abre el carrito (RF-12).
 
 ### RF-10 · Perfil público del artista
 
 - **Pantalla:** `/artistas/{id}`, al pulsar el nombre del artista en una tarjeta del catálogo o en el detalle de una fuente. Muestra foto (o iniciales), país, biografía y sus fuentes publicadas, con texto de prueba, búsqueda por nombre y paginación.
-- **Administración:** `/admin/artistas`. Tabla de 10 artistas por página con búsqueda, cantidad de fuentes, estado y botones Editar y Activar/Desactivar.
+- **Administración:** `/admin/artistas`. Tabla de 10 artistas por página, los recién agregados primero, con búsqueda, cantidad de fuentes, estado y botones Editar y Activar/Desactivar.
 - Ventana **"Agregar artista"** o de edición: nombre, país (con sugerencias), biografía y foto, que se recorta con el mismo editor de la foto de perfil.
+
+### RF-12 a RF-15 · Carrito de compras
+
+- **Pantalla:** `/carrito`, desde el botón del encabezado, que muestra cuántas fuentes lleva el cliente.
+- Cada producto muestra la fuente, su precio, sus formatos y su **licencia**, que se cambia ahí mismo. En las familias se pueden ver u ocultar los pesos.
+- **Sugerencia en el detalle:** al elegir pesos en `/fuentes/{slug}`, el aviso aparece justo debajo de ellos, con el botón "Llevar la familia".
+- **Sugerencia de familia:** si los pesos sueltos cuestan igual o más que la familia, aparece un aviso con el ahorro y el botón "Cambiar a familia".
+- **Todos los pesos = familia:** elegir todos los pesos, juntos o uno por uno, se cobra como familia completa; el detalle de la fuente ya muestra ese total.
+- **Resumen:** fuentes, licencias, ahorro y total, siempre calculados por el backend; el frontend no suma ni envía precios.
+- Un producto que ya no se vende muestra un aviso, no suma e impide pagar. "Ir a pagar" avisa que el pago aún no está disponible (es otro requisito).
 
 ### Administración de fuentes (administrador)
 
-- **Pantalla:** `/admin/fuentes`. Tabla de 10 fuentes por página con búsqueda, con el mismo diseño que la de artistas, estado (Publicada u Oculta) y botones Editar y Publicar/Ocultar.
+- **Pantalla:** `/admin/fuentes`. Tabla de 10 fuentes por página, las recién agregadas primero, con búsqueda, con el mismo diseño que la de artistas, estado (Publicada u Oculta) y botones Editar y Publicar/Ocultar.
 - Ventana **"Agregar nueva fuente"** o **"Gestionar fuente"**: datos de la tipografía (nombre, artista, categoría, precio por peso, precio de la familia opcional y descripción) y subida de variantes (TTF, OTF, WOFF o WOFF2) con el resultado por archivo y la opción "Publicar ahora".
 
 ### Navegación y permisos
@@ -128,7 +139,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 
 ### Pendientes
 
-Estas pantallas existen pero aún muestran "Próximamente": `/admin/dashboard`, `/mis-fuentes`; `/artistas` (listado para clientes) y `/carrito` aún no tienen páginas. El botón del carrito del encabezado todavía no hace nada.
+Estas pantallas existen pero aún muestran "Próximamente": `/admin/dashboard`, `/mis-fuentes`; `/artistas` (listado para clientes) aún no tiene página.
 
 ### Pruebas conocidas
 

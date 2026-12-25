@@ -1,0 +1,101 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of, tap, throwError } from 'rxjs';
+import { FontLoader } from '../../../fonts/services/font-loader.service';
+import { Cart, CartItem } from '../../models/cart';
+import { CartService } from '../../services/cart.service';
+import { CartPage } from './cart-page';
+
+const w = (id: number, peso: string) => ({ id, peso, grosor: 400, estilo: 'NORMAL' as const, previewUrl: null });
+const family: CartItem = {
+  id: 7, tipo: 'FAMILIA', tipografiaId: 1, nombre: 'Londrina', slug: 'londrina', artista: 'Roda Bole',
+  pesos: [w(10, 'Outline'), w(11, 'Shadow'), w(12, 'Sketch')], formatos: ['WOFF2', 'TTF'], licenciaId: 2,
+  precioBase: 50, precioAnterior: 75, porcentajeAhorro: 33, precioLicencia: 15, subtotal: 65, aviso: null,
+};
+const single: CartItem = { ...family, id: 8, tipo: 'PESO', pesos: [w(11, 'Shadow')], precioBase: 25, precioAnterior: null, porcentajeAhorro: 0, subtotal: 40 };
+const base: Cart = {
+  items: [family], sugerencias: [],
+  licencias: [{ id: 1, tipo: 'PERSONAL', descripcion: '', precioExtra: 0 }, { id: 2, tipo: 'COMERCIAL', descripcion: '', precioExtra: 15 }],
+  resumen: { fuentes: 1, productos: 50, licencias: 15, ahorro: 25, total: 65 },
+};
+const empty: Cart = { ...base, items: [], resumen: { fuentes: 0, productos: 0, licencias: 0, ahorro: 0, total: 0 } };
+
+describe('CartPage (RF-12 a RF-15)', () => {
+  function render(initial: Cart) {
+    const cart = signal<Cart | null>(null);
+    const answer = (c: Cart) => of(c).pipe(tap((v) => cart.set(v)));
+    const service = {
+      cart, load: vi.fn(() => answer(initial)), add: vi.fn(() => answer(base)),
+      changeLicense: vi.fn(() => answer(initial)), remove: vi.fn(() => answer(empty)),
+    };
+    TestBed.configureTestingModule({
+      imports: [CartPage],
+      providers: [provideRouter([]), { provide: CartService, useValue: service }, { provide: FontLoader, useValue: { load: vi.fn().mockResolvedValue(undefined) } }],
+    });
+    const fixture = TestBed.createComponent(CartPage);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const button = (text: string) => [...el.querySelectorAll('button')].find((b) => b.textContent!.includes(text))!;
+    const click = (b: HTMLElement) => { b.click(); fixture.detectChanges(); };
+    return { fixture, el, service, button, click, text: () => el.textContent!.replace(/\s+/g, ' ') };
+  }
+
+  it('RF-12 y RF-15 · muestra la selección y el total que envía el servidor', () => {
+    const { el, text } = render({ ...base, resumen: { ...base.resumen, total: 999 } });
+    for (const t of ['Londrina', 'Familia completa', '3 pesos · Roda Bole', 'WOFF2, TTF', '$50', '$75', '$15', 'Ahorras $25']) expect(text()).toContain(t);
+    expect(el.querySelector('[data-total]')!.textContent).toBe('$999');
+    expect(el.querySelector('select')!.selectedOptions[0].textContent).toContain('Comercial +$15');
+  });
+
+  it('despliega y oculta los pesos de la familia', () => {
+    const { button, click, text } = render(base);
+    expect(text()).not.toContain('Londrina Outline');
+    click(button('Ver pesos'));
+    expect(text()).toContain('Londrina Outline');
+    click(button('Ocultar pesos'));
+    expect(text()).not.toContain('Londrina Outline');
+  });
+
+  it('RF-12 · cambia la licencia de un ítem y, si falla, vuelve a la anterior', () => {
+    const { el, fixture, service, text } = render(base);
+    const select = el.querySelector('select')!;
+    const choose = () => { select.value = '1'; select.dispatchEvent(new Event('change')); fixture.detectChanges(); };
+    choose();
+    expect(service.changeLicense).toHaveBeenCalledWith(7, 1);
+    service.changeLicense.mockReturnValue(throwError(() => ({ status: 400, error: { mensaje: 'La licencia elegida no está disponible' } })) as never);
+    choose();
+    expect(select.value).toBe('2');
+    expect(text()).toContain('La licencia elegida no está disponible');
+  });
+
+  it('quita un producto y muestra el carrito vacío', () => {
+    const { el, service, click, text } = render(base);
+    click(el.querySelector<HTMLElement>('[aria-label="Quitar la familia Londrina del carrito"]')!);
+    expect(service.remove).toHaveBeenCalledWith(7);
+    expect(text()).toContain('Tu carrito está vacío.');
+  });
+
+  it('RF-14 · sugiere la familia y la agrega con la licencia indicada', () => {
+    const { service, button, click, text } = render({
+      ...base, items: [single], sugerencias: [{ tipografiaId: 1, nombre: 'Londrina', pesosElegidos: 2, pesosFamilia: 3, licenciaId: 2, totalPesos: 78, totalFamilia: 65, ahorro: 13 }],
+    });
+    expect(text()).toContain('Llévate la familia completa de Londrina y ahorra $13');
+    click(button('Cambiar a familia'));
+    expect(service.add).toHaveBeenCalledWith({ tipografiaId: 1, licenciaId: 2, familia: true });
+    expect(text()).not.toContain('Cambiar a familia');
+    expect(text()).toContain('Ahora llevas la familia completa de Londrina.');
+  });
+
+  it('RN-9 · un producto no disponible avisa e impide pagar', () => {
+    const { button, text } = render({ ...base, items: [{ ...single, pesos: [], formatos: [], aviso: 'Este producto ya no está disponible.' }] });
+    expect(text()).toContain('Este producto ya no está disponible.');
+    expect(button('Ir a pagar').disabled).toBe(true);
+  });
+
+  it('RN-10 · pagar avisa que aún no está disponible', () => {
+    const { button, click, text } = render(base);
+    click(button('Ir a pagar'));
+    expect(text()).toContain('El pago estará disponible próximamente.');
+  });
+});
