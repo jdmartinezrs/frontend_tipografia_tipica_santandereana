@@ -54,9 +54,18 @@ describe('AdminFontsPage', () => {
     vi.useRealTimers();
   });
 
+  it('muestra nombre, artista, estado y la acción contraria', () => {
+    const fixture = TestBed.createComponent(AdminFontsPage);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    for (const text of ['Santander', 'Ana', 'Oculta', 'Página 1 de 2']) expect(el.textContent).toContain(text);
+    expect(el.querySelector('[aria-label="Publicar Santander"]')).not.toBeNull();
+    expect(el.querySelector('[aria-label="Editar Santander"]')).not.toBeNull();
+  });
+
   it('muestra el error 409 recibido al publicar', () => {
-    service.setStatus.mockReturnValue(throwError(() => ({ error: { message: 'No se puede publicar' }, status: 409 })));
+    service.setStatus.mockReturnValue(throwError(() => ({ error: { mensaje: 'Sin archivos disponibles' }, status: 409 })));
     page.toggleStatus(item);
-    expect(page.notice()).toBe('No se puede publicar');
+    expect(page.notice()).toBe('Sin archivos disponibles');
   });
 });

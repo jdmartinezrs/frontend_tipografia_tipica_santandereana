@@ -42,6 +42,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 | RF-06 · Cierre de sesión por inactividad | En `develop` | [RF-06](docs/specs/RF-06-cierre-inactividad.md) |
 | RF-07 · Listado, búsqueda y filtrado de fuentes | En `develop` | [RF-07](docs/specs/RF-07-catalogo-fuentes.md) |
 | RF-09 · Detalle de fuente y opciones comerciales | En `develop` | [RF-09](docs/specs/RF-09-detalle-fuente.md) |
+| RF-10 · Perfil público del artista | En `develop` | [RF-10](docs/specs/RF-10-perfil-artista.md) |
 | RNF-01 · Tratamiento de datos personales | En `develop` | [RNF-01](docs/specs/RNF-01-tratamiento-datos.md) |
 | Registro y administración de fuentes | En `develop` (anteriores a las specs) | — |
 
@@ -108,9 +109,15 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 - **Licencias:** al elegir una, su precio extra se suma por cada peso o una vez por la familia.
 - "Añadir al carrito" y "Comprar ahora" avisan que el carrito aún no está disponible (es otro requisito).
 
+### RF-10 · Perfil público del artista
+
+- **Pantalla:** `/artistas/{id}`, al pulsar el nombre del artista en una tarjeta del catálogo o en el detalle de una fuente. Muestra foto (o iniciales), país, biografía y sus fuentes publicadas, con texto de prueba, búsqueda por nombre y paginación.
+- **Administración:** `/admin/artistas`. Tabla de 10 artistas por página con búsqueda, cantidad de fuentes, estado y botones Editar y Activar/Desactivar.
+- Ventana **"Agregar artista"** o de edición: nombre, país (con sugerencias), biografía y foto, que se recorta con el mismo editor de la foto de perfil.
+
 ### Administración de fuentes (administrador)
 
-- **Pantalla:** `/admin/fuentes`. Tabla paginada con búsqueda, estado (Publicada u Oculta) y botones Editar y Publicar/Ocultar.
+- **Pantalla:** `/admin/fuentes`. Tabla de 10 fuentes por página con búsqueda, con el mismo diseño que la de artistas, estado (Publicada u Oculta) y botones Editar y Publicar/Ocultar.
 - Ventana **"Agregar nueva fuente"** o **"Gestionar fuente"**: datos de la tipografía (nombre, artista, categoría, precio por peso, precio de la familia opcional y descripción) y subida de variantes (TTF, OTF, WOFF o WOFF2) con el resultado por archivo y la opción "Publicar ahora".
 
 ### Navegación y permisos
@@ -121,7 +128,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 
 ### Pendientes
 
-Estas pantallas existen pero aún muestran "Próximamente": `/admin/dashboard`, `/admin/artistas`, `/mis-fuentes`; `/artistas` y `/carrito` aún no tienen páginas. El botón del carrito del encabezado todavía no hace nada.
+Estas pantallas existen pero aún muestran "Próximamente": `/admin/dashboard`, `/mis-fuentes`; `/artistas` (listado para clientes) y `/carrito` aún no tienen páginas. El botón del carrito del encabezado todavía no hace nada.
 
 ### Pruebas conocidas
 

@@ -52,6 +52,12 @@ describe('FontDetailPage', () => {
     }
   });
 
+  it('RF-10 RN-3 · el nombre del artista enlaza a su perfil', async () => {
+    const { el } = await render(of(family));
+    const links = [...el.querySelectorAll('a[href="/artistas/5"]')];
+    expect(links.map((a) => a.textContent)).toEqual(['Roda Bole', 'Roda Bole']);
+  });
+
   it('CA-2 · lista los pesos con su precio, la oferta de familia y las licencias', async () => {
     const { el, text } = await render(of(family));
     expect(el.querySelectorAll('input[type=checkbox]').length).toBe(3);

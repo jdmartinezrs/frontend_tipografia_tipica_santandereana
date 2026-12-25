@@ -8,6 +8,8 @@ export class FontCard implements OnInit {
   private readonly fontLoader = inject(FontLoader);
   readonly font = input.required<FontItem>();
   readonly text = input<string>('ADSO');
+  /** RF-10 · En el perfil del artista su nombre sobra. */
+  readonly showArtist = input(true);
   readonly selected = signal<Variante | null>(null);
   readonly loaded = signal(false);
   readonly loading = signal(false);

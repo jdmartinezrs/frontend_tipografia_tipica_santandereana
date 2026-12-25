@@ -24,7 +24,7 @@
     <header>
       <h1 class="text-5xl leading-tight break-words md:text-6xl">{{ f.nombre }}</h1>
       <p class="mt-2 text-sm">
-        Diseñada por {{ f.artista }}.
+        Diseñada por <a [routerLink]="['/artistas', f.artistaInfo.id]" class="underline underline-offset-2 hover:text-brand-yellow-soft">{{ f.artista }}</a>.
         @if (single(); as w) { Peso único: {{ weightName(w) }} {{ formats() }} }
         @else if (weights().length) { {{ weights().length }} pesos: {{ formats() }} }
       </p>
@@ -124,7 +124,7 @@
       </section>
       <section aria-labelledby="artista-titulo">
         <h2 id="artista-titulo" class="text-lg font-semibold">Artista</h2>
-        <p class="mt-2 text-sm text-white">{{ f.artistaInfo.nombre }}@if (f.artistaInfo.pais) { · {{ f.artistaInfo.pais }} }</p>
+        <p class="mt-2 text-sm text-white"><a [routerLink]="['/artistas', f.artistaInfo.id]" class="underline underline-offset-2 hover:text-brand-yellow-soft">{{ f.artistaInfo.nombre }}</a>@if (f.artistaInfo.pais) { · {{ f.artistaInfo.pais }} }</p>
         @if (f.artistaInfo.biografia) { <p class="mt-2 text-sm leading-relaxed whitespace-pre-line text-white/90">{{ f.artistaInfo.biografia }}</p> }
       </section>
     </div>

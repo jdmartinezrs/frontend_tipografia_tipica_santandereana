@@ -23,6 +23,18 @@ describe('FontCard', () => {
     expect(fixture.nativeElement.querySelector('a').getAttribute('href')).toBe('/fuentes/fuente-demo'); // RF-09 RN-1
   });
 
+  it('RF-10 RN-3 · el artista enlaza a su perfil y se puede ocultar', () => {
+    load = vi.fn().mockResolvedValue(undefined);
+    TestBed.configureTestingModule({ imports: [FontCard], providers: [provideRouter([]), { provide: FontLoader, useValue: { load } }] });
+    const fixture = TestBed.createComponent(FontCard);
+    fixture.componentRef.setInput('font', { ...item, artistaId: 7 });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a[href="/artistas/7"]').textContent).toBe('Artista');
+    fixture.componentRef.setInput('showArtist', false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a[href="/artistas/7"]')).toBeNull();
+  });
+
   it('usa respaldo y muestra aviso accesible cuando falla la carga', async () => {
     load = vi.fn().mockRejectedValue(new Error('failed'));
     TestBed.configureTestingModule({ imports: [FontCard], providers: [provideRouter([]), { provide: FontLoader, useValue: { load } }] });

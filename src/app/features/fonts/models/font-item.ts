@@ -2,6 +2,7 @@ export interface FontItem {
   id: number | string;
   nombre: string;
   slug: string;
+  artistaId?: number;
   artista: string;
   categoria: string;
   precioDesde: number;
