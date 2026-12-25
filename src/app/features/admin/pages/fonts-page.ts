@@ -111,8 +111,11 @@ export class AdminFontsPage {
   openEdit(font: AdminFont): void { this.openDialog({ fontId: font.id }); }
   private openDialog(data: { fontId?: number }): void {
     const ref = this.dialog.open<boolean>(AdminFontDialog, { data, ariaLabelledBy: 'admin-font-dialog-title', autoFocus: 'first-tabbable', restoreFocus: true, hasBackdrop: true, panelClass: 'admin-font-dialog-panel', backdropClass: 'logout-dialog-backdrop' });
-    ref.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((changed) => { if (changed) this.load(); });
+    ref.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((changed) => { if (changed) { if (data.fontId === undefined) this.showNewest(); else this.load(); } });
   }
+
+  /** Lo recién agregado sale primero: vuelve al inicio y sin búsqueda para que se vea. */
+  private showNewest(): void { this.q.set(''); this.searchControl.setValue(''); this.changePage(0); }
 
   toggleStatus(font: AdminFont): void {
     this.notice.set(''); this.changingId.set(font.id);

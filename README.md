@@ -97,7 +97,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 
 ### RF-07 · Listado, búsqueda y filtrado de fuentes
 
-- **Pantalla:** `/fuentes`. 12 tarjetas por página con navegación Anterior/Siguiente.
+- **Pantalla:** `/fuentes`. 12 tarjetas por página, las recién agregadas primero, con navegación Anterior/Siguiente.
 - **Búsqueda** por nombre y **filtros** de categoría, artista y precio (desde / hasta), combinables. Se aplican 300 ms después del último cambio y vuelven a la página 1; muestra cuántas fuentes coinciden.
 - Un rango de precio inválido (desde mayor que hasta) se avisa sin consultar al servidor.
 - Sin coincidencias: "No encontramos fuentes con esos criterios" con el botón **Limpiar filtros**; sin fuentes publicadas: "Aún no hay fuentes publicadas".
@@ -113,13 +113,14 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 ### RF-10 · Perfil público del artista
 
 - **Pantalla:** `/artistas/{id}`, al pulsar el nombre del artista en una tarjeta del catálogo o en el detalle de una fuente. Muestra foto (o iniciales), país, biografía y sus fuentes publicadas, con texto de prueba, búsqueda por nombre y paginación.
-- **Administración:** `/admin/artistas`. Tabla de 10 artistas por página con búsqueda, cantidad de fuentes, estado y botones Editar y Activar/Desactivar.
+- **Administración:** `/admin/artistas`. Tabla de 10 artistas por página, los recién agregados primero, con búsqueda, cantidad de fuentes, estado y botones Editar y Activar/Desactivar.
 - Ventana **"Agregar artista"** o de edición: nombre, país (con sugerencias), biografía y foto, que se recorta con el mismo editor de la foto de perfil.
 
 ### RF-12 a RF-15 · Carrito de compras
 
 - **Pantalla:** `/carrito`, desde el botón del encabezado, que muestra cuántas fuentes lleva el cliente.
 - Cada producto muestra la fuente, su precio, sus formatos y su **licencia**, que se cambia ahí mismo. En las familias se pueden ver u ocultar los pesos.
+- **Sugerencia en el detalle:** al elegir pesos en `/fuentes/{slug}`, el aviso aparece justo debajo de ellos, con el botón "Llevar la familia".
 - **Sugerencia de familia:** si los pesos sueltos cuestan igual o más que la familia, aparece un aviso con el ahorro y el botón "Cambiar a familia".
 - **Todos los pesos = familia:** elegir todos los pesos, juntos o uno por uno, se cobra como familia completa; el detalle de la fuente ya muestra ese total.
 - **Resumen:** fuentes, licencias, ahorro y total, siempre calculados por el backend; el frontend no suma ni envía precios.
@@ -127,7 +128,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 
 ### Administración de fuentes (administrador)
 
-- **Pantalla:** `/admin/fuentes`. Tabla de 10 fuentes por página con búsqueda, con el mismo diseño que la de artistas, estado (Publicada u Oculta) y botones Editar y Publicar/Ocultar.
+- **Pantalla:** `/admin/fuentes`. Tabla de 10 fuentes por página, las recién agregadas primero, con búsqueda, con el mismo diseño que la de artistas, estado (Publicada u Oculta) y botones Editar y Publicar/Ocultar.
 - Ventana **"Agregar nueva fuente"** o **"Gestionar fuente"**: datos de la tipografía (nombre, artista, categoría, precio por peso, precio de la familia opcional y descripción) y subida de variantes (TTF, OTF, WOFF o WOFF2) con el resultado por archivo y la opción "Publicar ahora".
 
 ### Navegación y permisos

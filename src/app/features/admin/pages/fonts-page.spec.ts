@@ -68,4 +68,15 @@ describe('AdminFontsPage', () => {
     page.toggleStatus(item);
     expect(page.notice()).toBe('Sin archivos disponibles');
   });
+
+  it('tras agregar vuelve a la primera página sin búsqueda; tras editar se queda donde estaba', () => {
+    const open = TestBed.inject(Dialog).open as unknown as ReturnType<typeof vi.fn>;
+    open.mockReturnValue({ closed: of(true) });
+    page.q.set('jaro');
+    page.changePage(1);
+    page.openEdit(item);
+    expect(service.list).toHaveBeenLastCalledWith('jaro', 1, 10);
+    page.openCreate();
+    expect(service.list).toHaveBeenLastCalledWith('', 0, 10);
+  });
 });

@@ -106,6 +106,9 @@ export class AdminArtistsPage {
   load(): void { this.queries.next(); }
   changePage(page: number): void { this.page.set(Math.max(0, page)); this.load(); }
 
+  /** Lo recién agregado sale primero: vuelve al inicio y sin búsqueda para que se vea. */
+  private showNewest(): void { this.q.set(''); this.searchControl.setValue(''); this.changePage(0); }
+
   openDialog(artistId: number | null): void {
     const ref = this.dialog.open<string>(AdminArtistDialog, {
       data: { artistId }, role: 'dialog', ariaModal: true, ariaLabelledBy: 'admin-artist-dialog-title',
@@ -113,7 +116,7 @@ export class AdminArtistsPage {
       panelClass: 'logout-dialog-panel', backdropClass: 'logout-dialog-backdrop',
     });
     ref.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((message) => {
-      if (message) { this.notice.set({ text: message, error: false }); this.load(); }
+      if (message) { this.notice.set({ text: message, error: false }); if (artistId === null) this.showNewest(); else this.load(); }
     });
   }
 

@@ -54,10 +54,18 @@ export class FontDetailPage {
     const family = this.font()?.familia;
     return !!family && family.precio <= family.sumaPesos && this.weights().every((w) => this.selectedIds().has(w.id));
   });
-  readonly selectedTotal = computed(() => this.completesFamily() ? this.familyTotal() :
-    this.weights().filter((w) => this.selectedIds().has(w.id)).reduce((sum, w) => sum + w.precio + this.extra(), 0));
+  private readonly selected = computed(() => this.weights().filter((w) => this.selectedIds().has(w.id)));
+  /** Lo que costarían los pesos elegidos comprados por separado. */
+  readonly separateTotal = computed(() => this.selected().reduce((sum, w) => sum + w.precio + this.extra(), 0));
+  readonly selectedTotal = computed(() => (this.completesFamily() ? this.familyTotal() : this.separateTotal()));
   /** Cuánto se ahorra llevando la familia en vez de los pesos elegidos (0 si no conviene). */
   readonly familyIsCheaperBy = computed(() => (this.font()?.familia ? Math.max(0, this.selectedTotal() - this.familyTotal()) : 0));
+  /** RF-14 · Los pesos elegidos ya cuestan igual o más que la familia. */
+  readonly suggestsFamily = computed(() => {
+    const family = this.font()?.familia;
+    return !!family && !this.completesFamily()
+      && (this.familyIsCheaperBy() > 0 || this.selected().reduce((sum, w) => sum + w.precio, 0) >= family.precio);
+  });
 
   constructor() {
     const slug$ = this.route.paramMap.pipe(map((params) => params.get('slug') ?? ''));

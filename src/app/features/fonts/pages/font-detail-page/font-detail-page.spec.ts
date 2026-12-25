@@ -86,7 +86,7 @@ describe('FontDetailPage', () => {
     page.toggle(11);
     fixture.detectChanges();
     expect(text()).toContain('2 seleccionados $55');
-    expect(text()).toContain('La familia completa te cuesta $5 menos');
+    expect(text()).toContain('Te conviene la familia completa. Te cuesta $5 menos que estos pesos.');
     page.toggle(10);
     page.toggle(11);
     fixture.detectChanges();
@@ -140,7 +140,7 @@ describe('FontDetailPage', () => {
     page.toggle(12);
     fixture.detectChanges();
     expect(text()).toContain('3 seleccionados $65');
-    expect(text()).toContain('pagas el precio de la familia completa');
+    expect(text()).toContain('Elegiste todos los pesos. Pagas $65, el precio de la familia completa, en vez de $120.');
     el.querySelector<HTMLButtonElement>('[aria-label="Añadir al carrito los pesos seleccionados"]')!.click();
     expect(add).toHaveBeenCalledWith({ tipografiaId: 1, licenciaId: 2, familia: true });
   });
@@ -158,6 +158,16 @@ describe('FontDetailPage', () => {
     el.querySelector<HTMLButtonElement>('[aria-label="Añadir al carrito los pesos seleccionados"]')!.click();
     fixture.detectChanges();
     expect(text()).toContain('completaste la familia');
+  });
+
+  it('RF-14 · sugiere la familia junto a los pesos, también si cuesta lo mismo', async () => {
+    const { fixture, el, page, text } = await render(of({ ...family, familia: { ...family.familia!, precio: 55 } }));
+    expect(el.querySelector('[data-aviso-familia]')).toBeNull();
+    page.toggle(11);
+    fixture.detectChanges();
+    expect(text()).toContain('Llevas todos los pesos por el mismo precio.');
+    [...el.querySelectorAll('button')].find((b) => b.textContent!.includes('Llevar la familia'))!.click();
+    expect(add).toHaveBeenCalledWith({ tipografiaId: 1, licenciaId: 1, familia: true });
   });
 
   it('RF-13 · avisa cuando la familia reemplaza los pesos del carrito', async () => {

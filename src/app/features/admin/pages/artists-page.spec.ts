@@ -71,4 +71,14 @@ describe('AdminArtistsPage (RF-10)', () => {
     expect(service.list).toHaveBeenCalledTimes(2);
     expect(text()).toContain('Se guardaron los cambios.');
   });
+
+  it('RN-5 · tras agregar vuelve a la primera página; tras editar se queda donde estaba', () => {
+    const { page } = create();
+    dialog.open.mockReturnValue({ closed: of('Listo.') });
+    page.changePage(1);
+    page.openDialog(1);
+    expect(service.list).toHaveBeenLastCalledWith('', 1, 10);
+    page.openDialog(null);
+    expect(service.list).toHaveBeenLastCalledWith('', 0, 10);
+  });
 });
