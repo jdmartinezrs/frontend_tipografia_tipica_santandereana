@@ -10,8 +10,8 @@ import { apiErrorMessage } from '../../auth/services/password-recovery.service';
 import { AdminArtistRow, AdminArtistsService } from '../admin-artists.service';
 import { AdminArtistDialog } from '../components/admin-artist-dialog';
 
-/** RF-10 RN-5 · Pocas filas por página para que la tabla quepa sin desplazarse. */
-export const ARTISTS_PAGE_SIZE = 5;
+/** RF-10 RN-5 · Diez artistas por página, en filas compactas para desplazarse lo menos posible. */
+export const ARTISTS_PAGE_SIZE = 10;
 
 @Component({
   selector: 'app-admin-artists-page',
@@ -36,14 +36,14 @@ export const ARTISTS_PAGE_SIZE = 5;
           <p class="py-12 text-center" role="status">{{ q() ? 'No encontramos artistas con ese nombre.' : 'Aún no hay artistas.' }}</p>
         } @else {
           <div class="overflow-x-auto transition-opacity" [class.opacity-60]="loading()">
-            <table class="w-full min-w-[640px] border-separate border-spacing-y-2.5 text-left">
+            <table class="w-full min-w-[640px] border-separate border-spacing-y-1.5 text-left">
               <thead><tr class="text-base">
                 <th scope="col" class="px-5 font-medium">Nombre</th><th scope="col" class="px-3 font-medium">Cant. fuentes</th>
                 <th scope="col" class="px-3 font-medium">Estado</th><th scope="col" class="px-3 font-medium">Acciones</th>
               </tr></thead>
               <tbody>
                 @for (a of artists(); track a.id) {
-                  <tr class="[&>td]:bg-brand-yellow-soft [&>td]:py-2.5">
+                  <tr class="[&>td]:bg-brand-yellow-soft [&>td]:py-1.5">
                     <td class="max-w-64 truncate rounded-l-xl px-5 text-lg" [title]="a.nombre">{{ a.nombre }}</td>
                     <td class="px-3 text-sm">{{ a.totalFuentes }} {{ a.totalFuentes === 1 ? 'fuente' : 'fuentes' }}</td>
                     <td class="px-3"><span class="inline-block w-20 rounded-full py-1 text-center text-xs font-semibold"

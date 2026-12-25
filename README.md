@@ -112,12 +112,12 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 ### RF-10 · Perfil público del artista
 
 - **Pantalla:** `/artistas/{id}`, al pulsar el nombre del artista en una tarjeta del catálogo o en el detalle de una fuente. Muestra foto (o iniciales), país, biografía y sus fuentes publicadas, con texto de prueba, búsqueda por nombre y paginación.
-- **Administración:** `/admin/artistas`. Tabla de 5 artistas por página con búsqueda, cantidad de fuentes, estado y botones Editar y Activar/Desactivar.
+- **Administración:** `/admin/artistas`. Tabla de 10 artistas por página con búsqueda, cantidad de fuentes, estado y botones Editar y Activar/Desactivar.
 - Ventana **"Agregar artista"** o de edición: nombre, país (con sugerencias), biografía y foto, que se recorta con el mismo editor de la foto de perfil.
 
 ### Administración de fuentes (administrador)
 
-- **Pantalla:** `/admin/fuentes`. Tabla paginada con búsqueda, estado (Publicada u Oculta) y botones Editar y Publicar/Ocultar.
+- **Pantalla:** `/admin/fuentes`. Tabla de 10 fuentes por página con búsqueda, con el mismo diseño que la de artistas, estado (Publicada u Oculta) y botones Editar y Publicar/Ocultar.
 - Ventana **"Agregar nueva fuente"** o **"Gestionar fuente"**: datos de la tipografía (nombre, artista, categoría, precio por peso, precio de la familia opcional y descripción) y subida de variantes (TTF, OTF, WOFF o WOFF2) con el resultado por archivo y la opción "Publicar ahora".
 
 ### Navegación y permisos

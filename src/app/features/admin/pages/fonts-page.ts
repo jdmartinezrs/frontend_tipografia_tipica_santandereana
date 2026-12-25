@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Dialog } from '@angular/cdk/dialog';
@@ -5,55 +6,70 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, distinctUntilChanged, finalize, map, of, startWith, Subject, switchMap, tap } from 'rxjs';
 import { FormField } from '../../../shared/components/form-field/form-field';
 import { AppButton } from '../../../shared/components/app-button/app-button';
+import { apiErrorMessage } from '../../auth/services/password-recovery.service';
 import { AdminFontsService } from '../admin-fonts.service';
 import { AdminFont, FontStatus, PageResponse } from '../admin-fonts.models';
 import { AdminFontDialog } from '../components/admin-font-dialog';
+
+/** Diez fuentes por página, igual que en Artistas. */
+export const FONTS_PAGE_SIZE = 10;
 
 @Component({
   standalone: true,
   selector: 'app-admin-fonts-page',
   imports: [ReactiveFormsModule, FormField, AppButton],
   template: `
-    <main class="space-y-6">
+    <div class="mx-auto w-full max-w-5xl space-y-5">
       <header class="flex flex-wrap items-center justify-between gap-4">
         <h1 class="text-3xl font-bold text-brand-yellow">Fuentes</h1>
-        <app-button (click)="openCreate()">+ Agregar Fuente</app-button>
+        <app-button (click)="openCreate()">+ Agregar fuente</app-button>
       </header>
-      @if (notice()) { <div role="alert" class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">{{ notice() }}</div> }
-      <div class="max-w-xl">
-        <app-form-field id="admin-font-search" label="" placeholder="Buscar por nombre de la Fuente" [control]="searchControl" />
-      </div>
-      <section aria-label="Listado de fuentes" class="overflow-hidden rounded-3xl bg-gradient-to-b from-[#fff176] to-[#ffd54f] p-4 shadow-xl sm:p-6">
-        <div class="overflow-x-auto">
-          @if (loading()) {
-            <p class="py-12 text-center text-[#352642]" role="status">Cargando fuentes…</p>
-          } @else if (error()) {
-            <div class="py-10 text-center"><p role="alert" class="mb-4 text-red-800">{{ error() }}</p><app-button (click)="load()">Reintentar</app-button></div>
-          } @else if (fonts().length === 0) {
-            <p class="py-12 text-center text-[#352642]">No hay fuentes</p>
-          } @else {
-            <table class="w-full min-w-[620px] border-collapse text-left">
-              <thead><tr class="border-b border-[#2b1b3d]/15 text-sm text-[#574965]"><th class="px-4 py-3 font-semibold">Nombre</th><th class="px-4 py-3 font-semibold">Artista</th><th class="px-4 py-3 font-semibold">Estado</th><th class="px-4 py-3 font-semibold">Acciones</th></tr></thead>
+      <app-form-field class="block" id="admin-font-search" label="" placeholder="Buscar por nombre de la fuente" [control]="searchControl" />
+      @if (notice()) { <p role="alert" class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-900">{{ notice() }}</p> }
+      <section aria-label="Listado de fuentes" class="rounded-3xl bg-gradient-to-b from-brand-yellow to-brand-gold px-4 pt-2 pb-4 text-[#2b1b3d] shadow-xl sm:px-6">
+        @if (error()) {
+          <div class="py-10 text-center"><p role="alert" class="mb-4 font-semibold text-red-900">{{ error() }}</p><app-button (click)="load()">Reintentar</app-button></div>
+        } @else if (loading() && fonts().length === 0) {
+          <p class="py-12 text-center" role="status">Cargando fuentes…</p>
+        } @else if (fonts().length === 0) {
+          <p class="py-12 text-center" role="status">{{ q() ? 'No encontramos fuentes con ese nombre.' : 'Aún no hay fuentes.' }}</p>
+        } @else {
+          <div class="overflow-x-auto transition-opacity" [class.opacity-60]="loading()">
+            <table class="w-full min-w-[640px] border-separate border-spacing-y-1.5 text-left">
+              <thead><tr class="text-base">
+                <th scope="col" class="px-5 font-medium">Nombre</th><th scope="col" class="px-3 font-medium">Artista</th>
+                <th scope="col" class="px-3 font-medium">Estado</th><th scope="col" class="px-3 font-medium">Acciones</th>
+              </tr></thead>
               <tbody>
                 @for (font of fonts(); track font.id) {
-                  <tr class="border-b border-[#2b1b3d]/10 last:border-0">
-                    <td class="px-4 py-4 font-semibold">{{ font.nombre }}</td>
-                    <td class="px-4 py-4">{{ artistName(font) }}</td>
-                    <td class="px-4 py-4"><span class="rounded-full px-3 py-1 text-xs font-semibold" [class]="font.estado === 'PUBLICADA' ? 'rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800' : 'rounded-full bg-gray-200 px-3 py-1 text-xs font-semibold text-gray-700'">{{ font.estado === 'PUBLICADA' ? 'Publicada' : 'Oculta' }}</span></td>
-                    <td class="px-4 py-4"><div class="flex flex-wrap gap-2"><button type="button" class="rounded-full border border-[#2b1b3d]/20 px-3 py-1.5 text-sm font-medium hover:bg-[#fff1a8]" (click)="openEdit(font)">Editar</button><button type="button" class="rounded-full bg-[#2b1b3d] px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50" [disabled]="changingId() === font.id" (click)="toggleStatus(font)">{{ changingId() === font.id ? 'Guardando…' : font.estado === 'PUBLICADA' ? 'Ocultar' : 'Publicar' }}</button></div></td>
+                  <tr class="[&>td]:bg-brand-yellow-soft [&>td]:py-1.5">
+                    <td class="max-w-64 truncate rounded-l-xl px-5 text-lg" [title]="font.nombre">{{ font.nombre }}</td>
+                    <td class="max-w-48 truncate px-3 text-sm" [title]="artistName(font)">{{ artistName(font) }}</td>
+                    <td class="px-3"><span class="inline-block w-20 rounded-full py-1 text-center text-xs font-semibold"
+                      [class]="font.estado === 'PUBLICADA' ? 'bg-emerald-700 text-white' : 'bg-gray-300 text-gray-800'">{{ font.estado === 'PUBLICADA' ? 'Publicada' : 'Oculta' }}</span></td>
+                    <td class="rounded-r-xl px-3">
+                      <div class="flex items-center gap-3 text-sm">
+                        <button type="button" class="cursor-pointer rounded-lg bg-brand-yellow px-4 py-1 shadow-sm hover:brightness-95"
+                          [attr.aria-label]="'Editar ' + font.nombre" (click)="openEdit(font)">Editar</button>
+                        <button type="button" class="cursor-pointer px-1 py-1 font-medium underline-offset-2 hover:underline disabled:opacity-50"
+                          [class]="font.estado === 'PUBLICADA' ? 'text-red-700' : 'text-emerald-800'" [disabled]="changingId() === font.id"
+                          [attr.aria-label]="(font.estado === 'PUBLICADA' ? 'Ocultar ' : 'Publicar ') + font.nombre"
+                          (click)="toggleStatus(font)">{{ changingId() === font.id ? 'Guardando…' : font.estado === 'PUBLICADA' ? 'Ocultar' : 'Publicar' }}</button>
+                      </div>
+                    </td>
                   </tr>
                 }
               </tbody>
             </table>
-            <nav aria-label="Paginación de fuentes" class="mt-5 flex flex-wrap items-center justify-center gap-4 text-sm">
-              <button type="button" class="rounded-full border border-[#2b1b3d]/20 px-4 py-2 disabled:opacity-40" [disabled]="page() <= 0" (click)="changePage(page() - 1)">Anterior</button>
-              <span>Página {{ page() + 1 }} de {{ totalPages() }}</span>
-              <button type="button" class="rounded-full border border-[#2b1b3d]/20 px-4 py-2 disabled:opacity-40" [disabled]="page() + 1 >= totalPages()" (click)="changePage(page() + 1)">Siguiente</button>
-            </nav>
-          }
-        </div>
+          </div>
+          <nav aria-label="Paginación de fuentes" class="mt-2 flex flex-wrap items-center justify-center gap-4 text-sm font-medium">
+            <button type="button" class="cursor-pointer rounded-full border border-[#2b1b3d]/40 px-4 py-1.5 disabled:cursor-default disabled:opacity-40" [disabled]="page() <= 0 || loading()" (click)="changePage(page() - 1)">Anterior</button>
+            <span>Página {{ page() + 1 }} de {{ totalPages() }}</span>
+            <button type="button" class="cursor-pointer rounded-full border border-[#2b1b3d]/40 px-4 py-1.5 disabled:cursor-default disabled:opacity-40" [disabled]="page() + 1 >= totalPages() || loading()" (click)="changePage(page() + 1)">Siguiente</button>
+          </nav>
+        }
       </section>
-    </main>
+    </div>
   `,
 })
 export class AdminFontsPage {
@@ -79,7 +95,7 @@ export class AdminFontsPage {
       startWith(void 0),
       tap(() => { this.loading.set(true); this.error.set(''); }),
       map(() => ({ q: this.q(), page: this.page() })),
-      switchMap(({ q, page }) => this.service.list(q, page, 10).pipe(catchError((e) => { this.error.set(this.serverMessage(e)); return of(null); }))),
+      switchMap(({ q, page }) => this.service.list(q, page, FONTS_PAGE_SIZE).pipe(catchError((e: HttpErrorResponse) => { this.error.set(apiErrorMessage(e, 'No se pudieron cargar las fuentes.')); return of(null); }))),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe((response) => {
       if (response) this.applyPage(response);
@@ -94,7 +110,7 @@ export class AdminFontsPage {
   openCreate(): void { this.openDialog({}); }
   openEdit(font: AdminFont): void { this.openDialog({ fontId: font.id }); }
   private openDialog(data: { fontId?: number }): void {
-    const ref = this.dialog.open<boolean>(AdminFontDialog, { data, ariaLabelledBy: 'admin-font-dialog-title', autoFocus: 'first-tabbable', restoreFocus: true, hasBackdrop: true, panelClass: 'admin-font-dialog-panel' });
+    const ref = this.dialog.open<boolean>(AdminFontDialog, { data, ariaLabelledBy: 'admin-font-dialog-title', autoFocus: 'first-tabbable', restoreFocus: true, hasBackdrop: true, panelClass: 'admin-font-dialog-panel', backdropClass: 'logout-dialog-backdrop' });
     ref.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((changed) => { if (changed) this.load(); });
   }
 
@@ -103,7 +119,7 @@ export class AdminFontsPage {
     const nextStatus: FontStatus = font.estado === 'PUBLICADA' ? 'OCULTA' : 'PUBLICADA';
     this.service.setStatus(font.id, nextStatus).pipe(finalize(() => this.changingId.set(null)), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => this.load(),
-      error: (e) => this.notice.set(this.serverMessage(e)),
+      error: (e: HttpErrorResponse) => this.notice.set(apiErrorMessage(e, 'No se pudo cambiar el estado de la fuente.')),
     });
   }
 
@@ -111,5 +127,4 @@ export class AdminFontsPage {
     this.fonts.set(response.content ?? []);
     this.totalPages.set(Math.max(1, response.totalPages ?? 1));
   }
-  private serverMessage(error: unknown): string { return (error as { error?: { message?: string }; message?: string })?.error?.message ?? (error as { message?: string })?.message ?? 'No se pudieron cargar las fuentes.'; }
 }

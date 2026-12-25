@@ -8,7 +8,7 @@ import { AdminArtistsPage } from './artists-page';
 describe('AdminArtistsPage (RF-10)', () => {
   const activo: AdminArtistRow = { id: 1, nombre: 'Carlos Rueda', pais: 'Colombia', fotoUrl: null, estado: 'ACTIVO', totalFuentes: 4 };
   const inactivo: AdminArtistRow = { ...activo, id: 2, nombre: 'Chachan', estado: 'INACTIVO', totalFuentes: 1 };
-  const response = { items: [activo, inactivo], page: 0, size: 5, totalElements: 7, totalPages: 2 };
+  const response = { items: [activo, inactivo], page: 0, size: 10, totalElements: 7, totalPages: 2 };
   let service: { list: ReturnType<typeof vi.fn>; setStatus: ReturnType<typeof vi.fn> };
   let dialog: { open: ReturnType<typeof vi.fn> };
 
@@ -24,7 +24,7 @@ describe('AdminArtistsPage (RF-10)', () => {
 
   it('RN-5 · muestra nombre, cantidad de fuentes, estado y la acción contraria', () => {
     const { el, text } = create();
-    expect(service.list).toHaveBeenCalledWith('', 0, 5);
+    expect(service.list).toHaveBeenCalledWith('', 0, 10);
     for (const t of ['Carlos Rueda', '4 fuentes', 'Activo', '1 fuenteInactivo', 'Inactivo', 'Página 1 de 2']) expect(text()).toContain(t);
     expect(el.querySelector('[aria-label="Desactivar Carlos Rueda"]')).not.toBeNull();
     expect(el.querySelector('[aria-label="Activar Chachan"]')).not.toBeNull();
@@ -33,12 +33,12 @@ describe('AdminArtistsPage (RF-10)', () => {
   it('RN-5 · pagina en el servidor y la búsqueda vuelve a la primera página', async () => {
     const { page } = create();
     page.changePage(1);
-    expect(service.list).toHaveBeenLastCalledWith('', 1, 5);
+    expect(service.list).toHaveBeenLastCalledWith('', 1, 10);
     vi.useFakeTimers();
     page.searchControl.setValue(' roda ');
     await vi.advanceTimersByTimeAsync(300);
     vi.useRealTimers();
-    expect(service.list).toHaveBeenLastCalledWith('roda', 0, 5);
+    expect(service.list).toHaveBeenLastCalledWith('roda', 0, 10);
   });
 
   it('RN-10 · desactivar avisa el efecto en el catálogo y recarga', () => {
