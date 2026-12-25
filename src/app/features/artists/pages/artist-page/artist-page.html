@@ -1,0 +1,67 @@
+<div class="mx-auto w-full max-w-7xl pb-6 text-brand-yellow">
+  <div class="flex justify-end">
+    <button type="button" (click)="back()" aria-label="Volver" title="Volver"
+      class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-brand-yellow text-[#2b1b3d] shadow-md transition hover:bg-brand-yellow-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-yellow">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path d="M20 12H5M11 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+  </div>
+
+  @if (loading()) {
+    <p role="status" class="mt-16 text-center text-white/80">Cargando perfil…</p>
+  } @else if (notFound()) {
+    <div role="alert" class="mx-auto mt-16 max-w-xl rounded-2xl bg-white/10 p-8 text-center text-white">
+      <h1 class="text-lg font-semibold">No encontramos este artista.</h1>
+      <p class="mt-1 text-sm text-white/80">Puede que su perfil ya no esté disponible.</p>
+    </div>
+  } @else if (error()) {
+    <div class="mx-auto mt-16 max-w-xl rounded-2xl bg-white/10 p-8 text-center text-white">
+      <p role="alert">{{ error() }}</p>
+      <button type="button" class="mt-4 cursor-pointer rounded-full bg-brand-yellow px-5 py-2 font-semibold text-[#2b1b3d]" (click)="reload()">Reintentar</button>
+    </div>
+  } @else if (artist(); as a) {
+    <header class="flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:gap-12">
+      <app-user-avatar [fotoUrl]="a.fotoUrl" [nombre]="a.nombre" [size]="190" class="shadow-lg ring-4 ring-brand-yellow-soft" />
+      <div class="min-w-0 max-w-3xl text-center sm:text-left">
+        <h1 class="text-4xl leading-tight break-words text-brand-yellow-soft">{{ a.nombre }}</h1>
+        @if (a.pais) { <p class="mt-1 text-sm text-white/80">{{ a.pais }}</p> }
+        <p class="mt-4 text-sm leading-relaxed break-words whitespace-pre-line text-white/90">{{ a.biografia || 'Este artista aún no tiene biografía.' }}</p>
+      </div>
+    </header>
+
+    <section aria-labelledby="fuentes-titulo" class="mt-10">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h2 id="fuentes-titulo" class="text-xl break-words">Fuentes de {{ a.nombre }}</h2>
+        <p class="text-xs text-white/80" aria-live="polite">@if (!fontsLoading() && !fontsError()) { {{ total() }} {{ total() === 1 ? 'fuente' : 'fuentes' }} }</p>
+      </div>
+      <div class="mt-4 grid gap-3 md:grid-cols-[2fr_1fr]">
+        <input type="text" maxlength="200" placeholder="Escribe algo para verlo en sus fuentes" aria-label="Texto de vista previa" [value]="previewText()" (input)="onPreview($event)"
+          class="w-full rounded-sm bg-white/20 px-4 py-3 text-xl text-brand-yellow outline-none placeholder:text-base placeholder:text-brand-yellow/80 focus:ring-2 focus:ring-brand-yellow" />
+        <input type="search" maxlength="100" placeholder="Buscar fuente por nombre" aria-label="Buscar fuente por nombre" [formControl]="searchControl"
+          class="w-full self-center rounded-full bg-white px-4 py-2.5 text-sm text-[#2b1b3d] shadow-md outline-none focus:ring-2 focus:ring-brand-yellow" />
+      </div>
+
+      @if (fontsError()) {
+        <div class="mt-6 rounded-2xl bg-white/10 p-8 text-center text-white">
+          <p role="alert">No se pudieron cargar sus fuentes.</p>
+          <button type="button" class="mt-4 cursor-pointer rounded-full bg-brand-yellow px-5 py-2 text-sm font-semibold text-[#2b1b3d]" (click)="loadFonts()">Reintentar</button>
+        </div>
+      } @else if (!fontsLoading() && fonts().length === 0) {
+        <p role="status" class="mt-6 rounded-2xl bg-white/10 p-8 text-center text-white">{{ q() ? 'No encontramos fuentes con ese nombre.' : 'Este artista aún no tiene fuentes publicadas.' }}</p>
+      } @else {
+        <div class="mt-6 grid grid-cols-1 gap-5 transition-opacity md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" [class.opacity-50]="fontsLoading()">
+          @for (font of fonts(); track font.id) { <app-font-card [font]="font" [text]="previewText()" [showArtist]="false" /> }
+        </div>
+      }
+
+      @if (totalPages() > 1 && !fontsError()) {
+        <nav aria-label="Paginación de fuentes" class="mt-6 flex items-center justify-center gap-4 text-sm text-white">
+          <button type="button" class="cursor-pointer rounded-full border border-white/50 px-4 py-2 disabled:cursor-default disabled:opacity-40" [disabled]="page() <= 0 || fontsLoading()" (click)="changePage(page() - 1)">Anterior</button>
+          <span>Página {{ page() + 1 }} de {{ totalPages() }}</span>
+          <button type="button" class="cursor-pointer rounded-full border border-white/50 px-4 py-2 disabled:cursor-default disabled:opacity-40" [disabled]="page() + 1 >= totalPages() || fontsLoading()" (click)="changePage(page() + 1)">Siguiente</button>
+        </nav>
+      }
+    </section>
+  }
+</div>

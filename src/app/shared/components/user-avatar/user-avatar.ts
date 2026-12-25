@@ -1,4 +1,4 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, input, linkedSignal } from '@angular/core';
 
 /** RF-05 · Foto de perfil redonda; sin foto (o si no carga) muestra las iniciales. */
 @Component({
@@ -21,7 +21,8 @@ export class UserAvatar {
   readonly nombre = input('');
   readonly apellidos = input<string | null | undefined>(null);
   readonly size = input(40);
-  readonly failed = signal(false);
+  /** Se reinicia con cada foto: si una falló, la siguiente se vuelve a intentar. */
+  readonly failed = linkedSignal({ source: this.fotoUrl, computation: () => false });
 
   readonly initials = computed(() => {
     const partes = [this.nombre(), this.apellidos() ?? ''].map((p) => p.trim()).filter(Boolean);

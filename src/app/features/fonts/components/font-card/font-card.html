@@ -5,7 +5,14 @@
   <footer class="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-[#ffca28]/55 px-3 py-2 text-black">
     <div class="min-w-0 flex-1">
       <p class="line-clamp-2 text-xs font-semibold leading-tight" [title]="font().nombre"><a [routerLink]="['/fuentes', font().slug]" class="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand-yellow">{{ font().nombre }}</a></p>
-      <p class="truncate text-[10px] leading-tight" [title]="font().artista">{{ font().artista }}</p>
+      @if (showArtist()) {
+        <p class="truncate text-[10px] leading-tight" [title]="font().artista">
+          @if (font().artistaId; as artistaId) {
+            <!-- RF-10 RN-3 · Por encima del enlace que cubre toda la tarjeta. -->
+            <a [routerLink]="['/artistas', artistaId]" class="relative z-10 underline-offset-2 hover:underline focus-visible:underline">{{ font().artista }}</a>
+          } @else { {{ font().artista }} }
+        </p>
+      }
     </div>
     <div class="ml-auto flex min-w-0 flex-col items-end gap-1 @[17rem]:flex-row @[17rem]:items-center @[17rem]:gap-x-2">
       <p class="shrink-0 text-[10px] leading-tight">Desde ${{ priceLabel() }}</p>
