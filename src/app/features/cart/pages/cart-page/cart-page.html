@@ -17,7 +17,7 @@
   } @else if (!cart()) {
     <p role="status" class="mt-16 text-center text-white/80">Cargando tu carrito…</p>
   } @else if (cart(); as c) {
-    @if (error()) { <p role="alert" class="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-900">{{ error() }}</p> }
+    @if (error()) { <p role="alert" class="sticky top-0 z-20 mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-900 shadow-lg">{{ error() }}</p> }
 
     @if (c.items.length === 0) {
       <div class="mx-auto mt-12 max-w-xl rounded-2xl bg-white/10 p-8 text-center text-white">
@@ -114,6 +114,15 @@
         </section>
       </div>
     }
-    <p role="status" class="mt-4 min-h-5 text-sm text-white">{{ notice() }}</p>
+    <!-- RN-14 · Pegado al borde inferior para que se vea sin importar cuántos productos haya -->
+    <div (mouseenter)="holdNotice()" (mouseleave)="releaseNotice()" (focusin)="holdNotice()" (focusout)="releaseNotice()"
+      class="sticky bottom-0 z-20 mx-auto mt-4 flex min-h-5 w-fit max-w-full items-center gap-5 text-sm text-white"
+      [class]="notice() ? 'rounded-xl bg-brand-purple-dark px-5 py-3 shadow-lg ring-1 ring-brand-yellow' : ''">
+      <p role="status">{{ notice() }}</p>
+      @if (removed(); as item) {
+        <button type="button" (click)="undoRemove()" [attr.aria-label]="'Deshacer: devolver ' + describe(item) + ' al carrito'"
+          class="shrink-0 cursor-pointer rounded-full bg-brand-yellow px-4 py-1.5 font-semibold text-[#2b1b3d] transition hover:bg-brand-yellow-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-yellow">Deshacer</button>
+      }
+    </div>
   }
 </div>

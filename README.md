@@ -120,6 +120,8 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 
 - **Pantalla:** `/carrito`, desde el botón del encabezado, que muestra cuántas fuentes lleva el cliente.
 - Cada producto muestra la fuente, su precio, sus formatos y su **licencia**, que se cambia ahí mismo. En las familias se pueden ver u ocultar los pesos.
+- **"Ya está en tu carrito":** al añadir algo que ya está, una ventana lo avisa en vez de repetirlo. La licencia se cambia en el carrito.
+- **Deshacer:** al quitar un producto, un aviso fijo permite recuperarlo durante 8 segundos con los mismos pesos y licencia.
 - **Sugerencia en el detalle:** al elegir pesos en `/fuentes/{slug}`, el aviso aparece justo debajo de ellos, con el botón "Llevar la familia".
 - **Sugerencia de familia:** si los pesos sueltos cuestan igual o más que la familia, aparece un aviso con el ahorro y el botón "Cambiar a familia".
 - **Todos los pesos = familia:** elegir todos los pesos, juntos o uno por uno, se cobra como familia completa; el detalle de la fuente ya muestra ese total.

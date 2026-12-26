@@ -1,14 +1,16 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Dialog } from '@angular/cdk/dialog';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, map, merge, of, Subject, switchMap, tap } from 'rxjs';
 import { formatPrice } from '../../../../shared/utils/price';
 import { apiErrorMessage } from '../../../auth/services/password-recovery.service';
+import { AlreadyInCartData, AlreadyInCartDialog } from '../../../cart/components/already-in-cart-dialog';
 import { CartService } from '../../../cart/services/cart.service';
 import { CatalogService } from '../../catalog.service';
-import { FontDetail, LicenseOption, WeightOption } from '../../models/font-item';
+import { FontDetail, LicenseOption, Variante, WeightOption } from '../../models/font-item';
 import { FontLoader, previewFamily } from '../../services/font-loader.service';
 
 const SAMPLE = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.';
@@ -25,6 +27,7 @@ export class FontDetailPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly cart = inject(CartService);
+  private readonly dialog = inject(Dialog);
   private readonly retry = new Subject<void>();
 
   readonly font = signal<FontDetail | null>(null);
@@ -85,7 +88,7 @@ export class FontDetailPage {
   reload(): void { this.retry.next(); }
   onText(event: Event): void { this.text.set((event.target as HTMLInputElement).value); }
   readonly price = formatPrice;
-  weightName(w: WeightOption): string { return `${w.peso}${w.estilo === 'ITALICA' ? ' Cursiva' : ''}`; }
+  weightName(w: Variante): string { return `${w.peso}${w.estilo === 'ITALICA' ? ' Cursiva' : ''}`; }
   licenseName(l: LicenseOption): string { return l.tipo.charAt(0) + l.tipo.slice(1).toLowerCase(); }
   sampleFamily(w: WeightOption): string { const f = this.families()[w.id]; return f ? `"${f}", sans-serif` : 'sans-serif'; }
   sampleFailed(w: WeightOption): boolean { return this.families()[w.id] === null; }
@@ -105,8 +108,35 @@ export class FontDetailPage {
     const font = this.font();
     const licenciaId = this.licenseId();
     if (!font || licenciaId === null || this.adding()) return;
-    const replaces = family && !!this.cart.cart()?.items.some((i) => i.tipografiaId === font.id && i.tipo === 'PESO');
     this.clearNotice();
+    if (!this.warnIfInCart(font, family, buyNow)) this.sendToCart(font, family, licenciaId, buyNow);
+  }
+
+  /** RN-13 · Si todo lo elegido ya está en el carrito, lo avisa en vez de volver a añadirlo. Devuelve si se encargó. */
+  private warnIfInCart(font: FontDetail, family: boolean, buyNow: boolean): boolean {
+    const items = this.cart.cart()?.items.filter((i) => i.tipografiaId === font.id) ?? [];
+    const familyItem = items.find((i) => i.tipo === 'FAMILIA');
+    const selected = this.selectedIds();
+    const weightItems = items.filter((i) => i.tipo === 'PESO' && i.pesos.some((w) => selected.has(w.id)));
+    if (!familyItem && (family || !selected.size || weightItems.length < selected.size)) return false;
+
+    const includedInFamily = !!familyItem && !family;
+    if (buyNow && !includedInFamily) { void this.router.navigateByUrl('/carrito'); return true; }
+
+    const mensaje = includedInFamily ? `Tienes la familia completa de ${font.nombre}, que ya incluye todos sus pesos.`
+      : familyItem ? `Ya agregaste la familia completa de ${font.nombre}.`
+      : weightItems.length > 1 ? `Ya agregaste estos pesos de ${font.nombre}.`
+      : `Ya agregaste ${font.nombre} ${this.weightName(weightItems[0].pesos[0])}.`;
+    this.dialog.open<boolean, AlreadyInCartData, AlreadyInCartDialog>(AlreadyInCartDialog, {
+      data: { mensaje }, ariaModal: true, ariaLabelledBy: 'already-in-cart-title', ariaDescribedBy: 'already-in-cart-description',
+      panelClass: 'logout-dialog-panel', backdropClass: 'logout-dialog-backdrop',
+      width: 'min(28rem, calc(100vw - 2rem))', maxWidth: 'calc(100vw - 2rem)', autoFocus: 'first-tabbable', restoreFocus: true,
+    }).closed.subscribe((openCart) => { if (openCart) void this.router.navigateByUrl('/carrito'); });
+    return true;
+  }
+
+  private sendToCart(font: FontDetail, family: boolean, licenciaId: number, buyNow: boolean): void {
+    const replaces = family && !!this.cart.cart()?.items.some((i) => i.tipografiaId === font.id && i.tipo === 'PESO');
     this.adding.set(true);
     this.cart.add({ tipografiaId: font.id, licenciaId, ...(family ? { familia: true as const } : { varianteIds: [...this.selectedIds()] }) }).subscribe({
       next: (cart) => {

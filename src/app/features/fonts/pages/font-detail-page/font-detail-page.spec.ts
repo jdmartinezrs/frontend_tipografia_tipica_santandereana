@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
@@ -24,6 +25,7 @@ describe('FontDetailPage', () => {
   let getBySlug: ReturnType<typeof vi.fn>;
   let load: ReturnType<typeof vi.fn>;
   let add: ReturnType<typeof vi.fn>;
+  let open: ReturnType<typeof vi.fn>;
   const cart = signal<unknown>(null);
 
   async function render(response: Observable<FontDetail>) {
@@ -35,6 +37,7 @@ describe('FontDetailPage', () => {
         provideRouter([]),
         { provide: CatalogService, useValue: { getBySlug } },
         { provide: CartService, useValue: { cart, add } },
+        { provide: Dialog, useValue: { open } },
         { provide: FontLoader, useValue: { load } },
         { provide: ActivatedRoute, useValue: { paramMap: new BehaviorSubject(params), snapshot: { paramMap: params } } },
       ],
@@ -47,7 +50,7 @@ describe('FontDetailPage', () => {
     return { fixture, el, page: fixture.componentInstance, text: () => el.textContent!.replace(/\s+/g, ' ') };
   }
 
-  beforeEach(() => { load = vi.fn().mockResolvedValue(undefined); add = vi.fn().mockReturnValue(of({ items: [] })); cart.set(null); });
+  beforeEach(() => { load = vi.fn().mockResolvedValue(undefined); add = vi.fn().mockReturnValue(of({ items: [] })); cart.set(null); open = vi.fn(() => ({ closed: of(undefined) })); });
 
   it('CA-1 · muestra descripción, artista, categoría y formatos', async () => {
     const { text } = await render(of(family));
@@ -171,12 +174,65 @@ describe('FontDetailPage', () => {
   });
 
   it('RF-13 · avisa cuando la familia reemplaza los pesos del carrito', async () => {
-    cart.set({ items: [{ tipografiaId: 1, tipo: 'PESO' }] });
+    cart.set({ items: [{ tipografiaId: 1, tipo: 'PESO', licenciaId: 1, pesos: [{ id: 10 }] }] });
     const { fixture, el, text } = await render(of(family));
     el.querySelector<HTMLButtonElement>('[aria-label="Añadir al carrito la familia completa"]')!.click();
     fixture.detectChanges();
     expect(add).toHaveBeenCalledWith({ tipografiaId: 1, licenciaId: 1, familia: true });
     expect(text()).toContain('reemplazó los pesos sueltos');
+  });
+
+  describe('RN-13 · ya está en el carrito', () => {
+    const inCart = (tipo: string, licenciaId: number, ...ids: number[]) => ({ tipografiaId: 1, tipo, licenciaId, pesos: ids.map((id) => ({ id, peso: 'Outline', estilo: 'NORMAL' })) });
+    const data = () => open.mock.lastCall![1].data;
+
+    it('avisa sin volver a añadir y puede abrir el carrito', async () => {
+      cart.set({ items: [inCart('PESO', 1, 10)] });
+      const { page } = await render(of(family));
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      page.addToCart(false, false);
+      expect(data()).toEqual({ mensaje: 'Ya agregaste Londrina Outline.' });
+      expect(add).not.toHaveBeenCalled();
+      expect(navigate).not.toHaveBeenCalled();
+      open.mockReturnValue({ closed: of(true) });
+      page.addToCart(false, false);
+      expect(navigate).toHaveBeenCalledWith('/carrito');
+    });
+
+    it('con otra licencia elegida solo avisa: no la cambia ni la menciona', async () => {
+      cart.set({ items: [inCart('FAMILIA', 1, 10, 11, 12)] });
+      const { page } = await render(of(family));
+      page.chooseLicense(2);
+      page.addToCart(true, false);
+      expect(data()).toEqual({ mensaje: 'Ya agregaste la familia completa de Londrina.' });
+      expect(add).not.toHaveBeenCalled();
+    });
+
+    it('un peso suelto ya incluido en la familia del carrito también avisa', async () => {
+      cart.set({ items: [inCart('FAMILIA', 2, 10, 11, 12)] });
+      const { page } = await render(of(family));
+      page.addToCart(false, true);
+      expect(data()).toEqual({ mensaje: 'Tienes la familia completa de Londrina, que ya incluye todos sus pesos.' });
+      expect(add).not.toHaveBeenCalled();
+    });
+
+    it('si falta alguno de los pesos elegidos, lo añade sin avisar', async () => {
+      cart.set({ items: [inCart('PESO', 1, 10)] });
+      const { page } = await render(of(family));
+      page.toggle(11);
+      page.addToCart(false, false);
+      expect(open).not.toHaveBeenCalled();
+      expect(add).toHaveBeenCalledWith({ tipografiaId: 1, licenciaId: 1, varianteIds: [10, 11] });
+    });
+
+    it('"Comprar ahora" lo que ya está abre el carrito directamente', async () => {
+      cart.set({ items: [inCart('PESO', 1, 10)] });
+      const { page } = await render(of(family));
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      page.addToCart(false, true);
+      expect(navigate).toHaveBeenCalledWith('/carrito');
+      expect(open).not.toHaveBeenCalled();
+    });
   });
 
   it('"Comprar ahora" abre el carrito y un rechazo muestra el motivo', async () => {
