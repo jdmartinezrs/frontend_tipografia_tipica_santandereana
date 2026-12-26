@@ -76,6 +76,55 @@ describe('CartPage (RF-12 a RF-15)', () => {
     expect(text()).toContain('Tu carrito está vacío.');
   });
 
+  describe('RN-14 · deshacer al quitar', () => {
+    afterEach(() => vi.useRealTimers());
+    const removeFirst = (r: ReturnType<typeof render>) => r.click(r.el.querySelector<HTMLElement>('[aria-label^="Quitar "]')!);
+
+    it('devuelve la familia con su licencia', () => {
+      const r = render(base);
+      removeFirst(r);
+      expect(r.text()).toContain('Quitaste Londrina del carrito.');
+      r.click(r.button('Deshacer'));
+      expect(r.service.add).toHaveBeenCalledWith({ tipografiaId: 1, licenciaId: 2, familia: true });
+      expect(r.text()).toContain('Londrina volvió a tu carrito.');
+      expect(r.button('Deshacer')).toBeUndefined();
+    });
+
+    it('devuelve un peso suelto y, si falla, permite reintentar', () => {
+      const r = render({ ...base, items: [single] });
+      removeFirst(r);
+      r.service.add.mockReturnValueOnce(throwError(() => ({ status: 500, error: {} })) as never);
+      r.click(r.button('Deshacer'));
+      expect(r.service.add).toHaveBeenCalledWith({ tipografiaId: 1, licenciaId: 2, varianteIds: [11] });
+      expect(r.el.querySelector('[role=alert]')).not.toBeNull();
+      expect(r.button('Deshacer')).toBeDefined();
+    });
+
+    it('se oculta a los 8 segundos, salvo con el puntero encima', () => {
+      vi.useFakeTimers();
+      const r = render(base);
+      removeFirst(r);
+      const box = r.button('Deshacer').parentElement!;
+      const wait = (ms: number) => { vi.advanceTimersByTime(ms); r.fixture.detectChanges(); };
+      box.dispatchEvent(new Event('mouseenter'));
+      wait(20000);
+      expect(r.button('Deshacer')).toBeDefined();
+      box.dispatchEvent(new Event('mouseleave'));
+      wait(7999);
+      expect(r.button('Deshacer')).toBeDefined();
+      wait(1);
+      expect(r.button('Deshacer')).toBeUndefined();
+      expect(r.text()).not.toContain('Quitaste');
+    });
+
+    it('no lo ofrece para un producto que ya no está a la venta', () => {
+      const r = render({ ...base, items: [{ ...single, pesos: [], aviso: 'Este producto ya no está disponible.' }] });
+      removeFirst(r);
+      expect(r.text()).toContain('Quitaste Londrina del carrito.');
+      expect(r.button('Deshacer')).toBeUndefined();
+    });
+  });
+
   it('RF-14 · sugiere la familia y la agrega con la licencia indicada', () => {
     const { service, button, click, text } = render({
       ...base, items: [single], sugerencias: [{ tipografiaId: 1, nombre: 'Londrina', pesosElegidos: 2, pesosFamilia: 3, licenciaId: 2, totalPesos: 78, totalFamilia: 65, ahorro: 13 }],

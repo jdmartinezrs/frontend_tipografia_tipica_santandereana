@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { formatPrice } from '../../../../shared/utils/price';
@@ -8,6 +8,9 @@ import { LicenseOption, Variante } from '../../../fonts/models/font-item';
 import { FontLoader, previewFamily } from '../../../fonts/services/font-loader.service';
 import { Cart, CartItem, FamilySuggestion } from '../../models/cart';
 import { CartService } from '../../services/cart.service';
+
+/** Tiempo que se ve un aviso antes de ocultarse. */
+const NOTICE_MS = 8000;
 
 /** RF-12 a RF-15 · Productos, licencias, sugerencia de familia y resumen calculado por el servidor. */
 @Component({
@@ -25,6 +28,9 @@ export class CartPage {
   readonly saving = signal(false);
   readonly error = signal('');
   readonly notice = signal('');
+  /** RN-14 · Producto recién quitado que todavía se puede recuperar. */
+  readonly removed = signal<CartItem | null>(null);
+  private noticeTimer?: ReturnType<typeof setTimeout>;
   readonly expanded = signal<ReadonlySet<number>>(new Set());
   private readonly loadedFonts = signal<ReadonlySet<string>>(new Set());
   readonly hasUnavailable = computed(() => this.cart()?.items.some((i) => i.aviso) ?? false);
@@ -33,6 +39,7 @@ export class CartPage {
 
   constructor() {
     this.reload();
+    inject(DestroyRef).onDestroy(() => this.holdNotice());
     effect(() => { const items = this.cart()?.items ?? []; untracked(() => this.loadPreviews(items)); });
   }
 
@@ -50,7 +57,16 @@ export class CartPage {
     this.save(this.service.changeLicense(item.id, Number(select.value)), 'Licencia actualizada.', () => { select.value = String(item.licenciaId); });
   }
 
-  remove(item: CartItem): void { this.save(this.service.remove(item.id), `Quitaste ${item.nombre} del carrito.`); }
+  remove(item: CartItem): void { this.save(this.service.remove(item.id), () => this.offerUndo(item)); }
+
+  /** RN-14 · Lo vuelve a agregar con sus pesos y su licencia; si falla, se puede reintentar. */
+  undoRemove(): void {
+    const item = this.removed();
+    if (!item || this.saving()) return;
+    const what = item.tipo === 'FAMILIA' ? { familia: true as const } : { varianteIds: item.pesos.map((w) => w.id) };
+    this.save(this.service.add({ tipografiaId: item.tipografiaId, licenciaId: item.licenciaId, ...what }),
+      `${item.nombre} volvió a tu carrito.`, () => this.offerUndo(item));
+  }
 
   /** RF-14 · Al agregar la familia, el backend quita los pesos sueltos (RF-13). */
   takeFamily(s: FamilySuggestion): void {
@@ -58,7 +74,7 @@ export class CartPage {
   }
 
   /** RN-10 · El pago es otro requisito. */
-  pay(): void { this.notice.set('El pago estará disponible próximamente.'); }
+  pay(): void { this.show('El pago estará disponible próximamente.'); }
 
   toggle(id: number): void {
     const next = new Set(this.expanded());
@@ -75,12 +91,30 @@ export class CartPage {
     return this.loadedFonts().has(family) ? `"${family}", sans-serif` : 'sans-serif';
   }
 
-  private save(request: Observable<Cart>, done: string, undo?: () => void): void {
+  /** Con el puntero o el foco sobre el aviso, el tiempo se detiene. */
+  holdNotice(): void { clearTimeout(this.noticeTimer); }
+  releaseNotice(): void {
+    this.holdNotice();
+    if (this.notice()) this.noticeTimer = setTimeout(() => this.clearNotice(), NOTICE_MS);
+  }
+
+  private show(message: string, removed: CartItem | null = null): void {
+    this.notice.set(message);
+    this.removed.set(removed);
+    this.releaseNotice();
+  }
+
+  private clearNotice(): void { this.holdNotice(); this.notice.set(''); this.removed.set(null); }
+
+  /** Un producto con aviso ya no está a la venta: el servidor no dejaría recuperarlo. */
+  private offerUndo(item: CartItem): void { this.show(`Quitaste ${item.nombre} del carrito.`, item.aviso ? null : item); }
+
+  private save(request: Observable<Cart>, done: string | (() => void), undo?: () => void): void {
     this.saving.set(true);
     this.error.set('');
-    this.notice.set('');
+    this.clearNotice();
     request.subscribe({
-      next: () => { this.notice.set(done); this.saving.set(false); },
+      next: () => { if (typeof done === 'string') this.show(done); else done(); this.saving.set(false); },
       error: (e: HttpErrorResponse) => {
         undo?.();
         this.error.set(apiErrorMessage(e, 'No se pudo actualizar el carrito. Inténtalo de nuevo.'));
