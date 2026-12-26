@@ -12,6 +12,7 @@ export interface AdminFont {
   categoria?: string | { id?: number; nombre: string };
   estado: FontStatus;
   precioFamilia?: number | null;
+  gratuita?: boolean;
   variantes?: FontVariant[];
 }
 
@@ -22,7 +23,8 @@ export interface FontVariant {
   peso: string | number;
   estilo?: string;
   formato?: string;
-  precio?: number;
+  /** Sin precio en las fuentes gratuitas. */
+  precio?: number | null;
   tienePreview?: boolean;
   estado?: VariantUploadStatus;
   motivo?: string;
@@ -53,7 +55,11 @@ export interface CreateAdminFont {
   artistaId: number;
   categoriaId: number;
   precioFamilia?: number;
+  gratuita?: boolean;
 }
+
+/** Al quitar la marca, `precio` se aplica a los pesos que no tengan uno. */
+export interface FreeFontChange { gratuita: boolean; precio?: number; precioFamilia?: number; }
 
 export interface VariantUploadResult {
   archivo: string;

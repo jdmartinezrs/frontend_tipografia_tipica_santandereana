@@ -8,6 +8,7 @@ import {
   CategoryOption,
   CreateAdminFont,
   FontStatus,
+  FreeFontChange,
   PageResponse,
   VariantUploadResponse,
 } from './admin-fonts.models';
@@ -30,16 +31,20 @@ export class AdminFontsService {
     return this.http.post<AdminFont>(`${this.baseUrl}/tipografias`, font);
   }
 
-  uploadVariants(id: number, files: File[], precio: number, precios?: Record<string, number>): Observable<VariantUploadResponse> {
+  uploadVariants(id: number, files: File[], precio?: number, precios?: Record<string, number>): Observable<VariantUploadResponse> {
     const data = new FormData();
     files.forEach((file) => data.append('files', file));
-    data.append('precio', String(precio));
+    if (precio !== undefined) data.append('precio', String(precio));
     if (precios && Object.keys(precios).length) data.append('precios', JSON.stringify(precios));
     return this.http.post<VariantUploadResponse>(`${this.baseUrl}/tipografias/${id}/variantes`, data);
   }
 
   setStatus(id: number, estado: FontStatus): Observable<AdminFont> {
     return this.http.patch<AdminFont>(`${this.baseUrl}/tipografias/${id}/estado`, { estado });
+  }
+
+  setFree(id: number, change: FreeFontChange): Observable<AdminFont> {
+    return this.http.patch<AdminFont>(`${this.baseUrl}/tipografias/${id}/gratuita`, change);
   }
 
   listArtists(): Observable<ArtistOption[]> {
