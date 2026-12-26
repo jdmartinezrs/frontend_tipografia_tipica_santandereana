@@ -57,7 +57,7 @@
                   </div>
                   @if (item.pesos.length) {
                     <p class="text-right">
-                      <strong class="block text-2xl leading-tight">{{ price(item.precioBase) }}</strong>
+                      <strong class="block text-2xl leading-tight">{{ priceOrFree(item.precioBase) }}</strong>
                       @if (item.precioAnterior !== null) { <s class="text-sm opacity-70"><span class="sr-only">Precio por separado: </span>{{ price(item.precioAnterior) }}</s> }
                     </p>
                   }

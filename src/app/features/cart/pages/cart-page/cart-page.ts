@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
-import { formatPrice } from '../../../../shared/utils/price';
+import { formatPrice, priceOrFree } from '../../../../shared/utils/price';
 import { apiErrorMessage } from '../../../auth/services/password-recovery.service';
 import { LicenseOption, Variante } from '../../../fonts/models/font-item';
 import { FontLoader, previewFamily } from '../../../fonts/services/font-loader.service';
@@ -36,6 +36,7 @@ export class CartPage {
   readonly hasUnavailable = computed(() => this.cart()?.items.some((i) => i.aviso) ?? false);
   readonly canPay = computed(() => !!this.cart()?.items.length && !this.hasUnavailable() && !this.saving());
   readonly price = formatPrice;
+  readonly priceOrFree = priceOrFree;
 
   constructor() {
     this.reload();

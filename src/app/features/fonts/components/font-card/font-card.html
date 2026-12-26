@@ -15,7 +15,7 @@
       }
     </div>
     <div class="ml-auto flex min-w-0 flex-col items-end gap-1 @[17rem]:flex-row @[17rem]:items-center @[17rem]:gap-x-2">
-      <p class="shrink-0 text-[10px] leading-tight">Desde ${{ priceLabel() }}</p>
+      <p class="shrink-0 text-[10px] leading-tight">{{ priceLabel() }}</p>
       @if (variants().length > 1) {
         <select class="relative z-10 w-[4.5rem] shrink-0 rounded-full bg-white px-2 py-1 text-[10px] text-black outline-none" [attr.aria-label]="'Peso de ' + font().nombre" [value]="variants().indexOf(selected()!)" (change)="onVariantChange($event)">
           @for (variant of variants(); track $index) { <option [value]="$index">{{ variantLabel(variant) }}</option> }

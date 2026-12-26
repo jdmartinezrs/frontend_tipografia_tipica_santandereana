@@ -1,5 +1,6 @@
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { formatPrice } from '../../../../shared/utils/price';
 import { FontItem, Variante } from '../../models/font-item';
 import { FontLoader, previewFamily } from '../../services/font-loader.service';
 
@@ -25,7 +26,7 @@ export class FontCard implements OnInit {
   }
 
   preview(): string { return this.text() || 'ADSO'; }
-  priceLabel(): string { return this.font().precioDesde.toLocaleString('es-CO'); }
+  priceLabel(): string { const price = this.font().precioDesde; return price === 0 ? 'Gratis' : `Desde ${formatPrice(price)}`; }
   variants(): Variante[] { return this.font().variantes ?? []; }
   variantLabel(variant: Variante): string { return `${variant.peso}${variant.estilo === 'ITALICA' ? ' Cursiva' : ''}`; }
   onVariantChange(event: Event): void {

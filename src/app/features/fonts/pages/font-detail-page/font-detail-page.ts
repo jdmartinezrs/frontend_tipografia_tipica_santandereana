@@ -5,7 +5,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, map, merge, of, Subject, switchMap, tap } from 'rxjs';
-import { formatPrice } from '../../../../shared/utils/price';
+import { formatPrice, priceOrFree } from '../../../../shared/utils/price';
 import { apiErrorMessage } from '../../../auth/services/password-recovery.service';
 import { AlreadyInCartData, AlreadyInCartDialog } from '../../../cart/components/already-in-cart-dialog';
 import { CartService } from '../../../cart/services/cart.service';
@@ -88,6 +88,7 @@ export class FontDetailPage {
   reload(): void { this.retry.next(); }
   onText(event: Event): void { this.text.set((event.target as HTMLInputElement).value); }
   readonly price = formatPrice;
+  readonly priceOrFree = priceOrFree;
   weightName(w: Variante): string { return `${w.peso}${w.estilo === 'ITALICA' ? ' Cursiva' : ''}`; }
   licenseName(l: LicenseOption): string { return l.tipo.charAt(0) + l.tipo.slice(1).toLowerCase(); }
   sampleFamily(w: WeightOption): string { const f = this.families()[w.id]; return f ? `"${f}", sans-serif` : 'sans-serif'; }

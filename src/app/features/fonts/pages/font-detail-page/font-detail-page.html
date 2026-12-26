@@ -47,7 +47,7 @@
             <div>
               <h2 id="familia-titulo" class="text-sm">Familia completa - {{ weights().length }} pesos</h2>
               <p class="mt-1 flex flex-wrap items-baseline gap-x-2">
-                <strong class="text-2xl">{{ price(familia.precio) }}</strong>
+                <strong class="text-2xl">{{ priceOrFree(familia.precio) }}</strong>
                 @if (familia.ahorro > 0) {
                   <s class="text-sm text-white/60"><span class="sr-only">Precio por separado: </span>{{ price(familia.sumaPesos) }}</s>
                   <span class="text-sm">Ahorras {{ price(familia.ahorro) }}@if (familia.porcentajeAhorro > 0) { ({{ familia.porcentajeAhorro }}%) }</span>
@@ -68,9 +68,9 @@
           @for (w of weights(); track w.id) {
             <li class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1 sm:grid-cols-[auto_minmax(0,1fr)_7rem]">
               <input type="checkbox" class="h-5 w-5 cursor-pointer accent-brand-yellow" [checked]="selectedIds().has(w.id)" (change)="toggle(w.id)"
-                [attr.aria-label]="f.nombre + ' ' + weightName(w) + ', ' + price(w.precio)" />
+                [attr.aria-label]="f.nombre + ' ' + weightName(w) + ', ' + priceOrFree(w.precio)" />
               <ng-container [ngTemplateOutlet]="muestra" [ngTemplateOutletContext]="{ $implicit: w }" />
-              <p class="col-start-2 text-xl font-bold sm:col-start-3 sm:pt-8 sm:text-right">{{ price(w.precio) }}</p>
+              <p class="col-start-2 text-xl font-bold sm:col-start-3 sm:pt-8 sm:text-right">{{ priceOrFree(w.precio) }}</p>
             </li>
           }
         </ul>
@@ -117,7 +117,7 @@
         <div aria-live="polite">
           @if (single()) {
             <p class="text-sm">Precio</p>
-            <p class="text-2xl font-bold">{{ price(selectedTotal()) }}</p>
+            <p class="text-2xl font-bold">{{ priceOrFree(selectedTotal()) }}</p>
           } @else {
             <p>{{ selectedIds().size }} {{ selectedIds().size === 1 ? 'seleccionado' : 'seleccionados' }} <strong>{{ price(selectedTotal()) }}</strong></p>
             @if (completesFamily()) { <p class="mt-1 text-xs text-white/90">Precio de la familia completa.</p> }
