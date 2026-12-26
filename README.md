@@ -98,7 +98,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 
 ### RF-07 · Listado, búsqueda y filtrado de fuentes
 
-- **Pantalla:** `/fuentes`. 12 tarjetas por página, las recién agregadas primero, con navegación Anterior/Siguiente.
+- **Pantalla:** `/fuentes`. 12 tarjetas por página, las recién agregadas primero, con navegación Anterior/Siguiente. Cada tarjeta muestra el nombre de su fuente hasta que se escribe un texto de prueba.
 - **Búsqueda** por nombre y **filtros** de categoría, artista y precio (desde / hasta), combinables. Se aplican 300 ms después del último cambio y vuelven a la página 1; muestra cuántas fuentes coinciden.
 - Un rango de precio inválido (desde mayor que hasta) se avisa sin consultar al servidor.
 - Sin coincidencias: "No encontramos fuentes con esos criterios" con el botón **Limpiar filtros**; sin fuentes publicadas: "Aún no hay fuentes publicadas".
@@ -143,7 +143,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 
 ### Pendientes
 
-Estas pantallas existen pero aún muestran "Próximamente": `/admin/dashboard`, `/mis-fuentes`; `/artistas` (listado para clientes) aún no tiene página.
+Estas pantallas existen pero aún muestran "Próximamente": `/admin/dashboard`, `/mis-fuentes`; `/artistas` (listado para clientes) aún no tiene página, por eso no aparece en el menú.
 
 ### Pruebas conocidas
 

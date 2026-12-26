@@ -98,7 +98,7 @@ export class FontsPage {
   readonly field = FIELD;
   readonly q = signal('');
   readonly applied = signal<CatalogFilters>({});
-  readonly previewText = signal('ADSO');
+  readonly previewText = signal('');
   readonly page = signal(0);
   readonly items = signal<FontItem[]>([]);
   readonly loading = signal(false);
