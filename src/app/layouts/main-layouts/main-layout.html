@@ -4,8 +4,9 @@
   <div class="flex min-w-0 flex-1 flex-col">
     <app-main-header />
 
+    <!-- relative: los textos sr-only (posición absoluta) quedan dentro de este scroll y no alargan la página -->
     <main
-      class="from-brand-purple to-brand-purple-dark flex-1 overflow-y-auto bg-gradient-to-b p-6"
+      class="relative from-brand-purple to-brand-purple-dark flex-1 overflow-y-auto bg-gradient-to-b p-6"
     >
       <router-outlet />
     </main>
