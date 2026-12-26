@@ -14,7 +14,6 @@ export class MainSidebar {
     const rol = this.auth.currentUser()?.rol;
     if (rol === 'CLIENTE') return [
       { label: 'Fuentes', path: '/fuentes' },
-      { label: 'Artistas', path: '/artistas' },
     ];
     if (rol === 'ADMIN') return [
       { label: 'Dashboard', path: '/admin/dashboard' },

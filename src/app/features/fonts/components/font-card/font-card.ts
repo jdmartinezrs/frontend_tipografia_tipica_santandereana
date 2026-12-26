@@ -1,5 +1,6 @@
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { formatPrice } from '../../../../shared/utils/price';
 import { FontItem, Variante } from '../../models/font-item';
 import { FontLoader, previewFamily } from '../../services/font-loader.service';
 
@@ -7,7 +8,7 @@ import { FontLoader, previewFamily } from '../../services/font-loader.service';
 export class FontCard implements OnInit {
   private readonly fontLoader = inject(FontLoader);
   readonly font = input.required<FontItem>();
-  readonly text = input<string>('ADSO');
+  readonly text = input('');
   /** RF-10 · En el perfil del artista su nombre sobra. */
   readonly showArtist = input(true);
   readonly selected = signal<Variante | null>(null);
@@ -24,8 +25,9 @@ export class FontCard implements OnInit {
     this.loadVariant(initial);
   }
 
-  preview(): string { return this.text() || 'ADSO'; }
-  priceLabel(): string { return this.font().precioDesde.toLocaleString('es-CO'); }
+  /** Sin texto de prueba, cada tarjeta muestra el nombre de su fuente. */
+  preview(): string { return this.text().trim() || this.font().nombre; }
+  priceLabel(): string { const price = this.font().precioDesde; return price === 0 ? 'Gratis' : `Desde ${formatPrice(price)}`; }
   variants(): Variante[] { return this.font().variantes ?? []; }
   variantLabel(variant: Variante): string { return `${variant.peso}${variant.estilo === 'ITALICA' ? ' Cursiva' : ''}`; }
   onVariantChange(event: Event): void {

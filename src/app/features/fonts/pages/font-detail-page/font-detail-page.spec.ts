@@ -182,6 +182,22 @@ describe('FontDetailPage', () => {
     expect(text()).toContain('reemplazó los pesos sueltos');
   });
 
+  it('Fuentes gratuitas RN-3 y RN-8 · muestra "Gratis" y solo cobra la licencia que no es personal', async () => {
+    const free: FontDetail = {
+      ...family, precioFamilia: 0, familia: { precio: 0, sumaPesos: 0, ahorro: 0, porcentajeAhorro: 0 },
+      variantes: family.variantes.map((w) => ({ ...w, precio: 0 })),
+    };
+    const { page, fixture, text } = await render(of(free));
+    expect(text().match(/Gratis/g)).toHaveLength(4);
+    expect(page.selectedTotal()).toBe(0);
+    page.toggle(11);
+    page.chooseLicense(2);
+    fixture.detectChanges();
+    expect(page.selectedTotal()).toBe(30);
+    expect(page.familyTotal()).toBe(15);
+    expect(text()).toContain('Te cuesta $15 menos que estos pesos.');
+  });
+
   describe('RN-13 · ya está en el carrito', () => {
     const inCart = (tipo: string, licenciaId: number, ...ids: number[]) => ({ tipografiaId: 1, tipo, licenciaId, pesos: ids.map((id) => ({ id, peso: 'Outline', estilo: 'NORMAL' })) });
     const data = () => open.mock.lastCall![1].data;

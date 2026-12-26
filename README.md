@@ -44,6 +44,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 | RF-09 · Detalle de fuente y opciones comerciales | En `develop` | [RF-09](docs/specs/RF-09-detalle-fuente.md) |
 | RF-10 · Perfil público del artista | En `develop` | [RF-10](docs/specs/RF-10-perfil-artista.md) |
 | RF-12 a RF-15 · Carrito de compras | En `develop` | [RF-12-15](docs/specs/RF-12-15-carrito.md) |
+| Fuentes gratuitas | En `develop` | [Fuentes gratuitas](docs/specs/fuentes-gratuitas.md) |
 | RNF-01 · Tratamiento de datos personales | En `develop` | [RNF-01](docs/specs/RNF-01-tratamiento-datos.md) |
 | Registro y administración de fuentes | En `develop` (anteriores a las specs) | — |
 
@@ -97,7 +98,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 
 ### RF-07 · Listado, búsqueda y filtrado de fuentes
 
-- **Pantalla:** `/fuentes`. 12 tarjetas por página, las recién agregadas primero, con navegación Anterior/Siguiente.
+- **Pantalla:** `/fuentes`. 12 tarjetas por página, las recién agregadas primero, con navegación Anterior/Siguiente. Cada tarjeta muestra el nombre de su fuente hasta que se escribe un texto de prueba.
 - **Búsqueda** por nombre y **filtros** de categoría, artista y precio (desde / hasta), combinables. Se aplican 300 ms después del último cambio y vuelven a la página 1; muestra cuántas fuentes coinciden.
 - Un rango de precio inválido (desde mayor que hasta) se avisa sin consultar al servidor.
 - Sin coincidencias: "No encontramos fuentes con esos criterios" con el botón **Limpiar filtros**; sin fuentes publicadas: "Aún no hay fuentes publicadas".
@@ -132,6 +133,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 
 - **Pantalla:** `/admin/fuentes`. Tabla de 10 fuentes por página, las recién agregadas primero, con búsqueda, con el mismo diseño que la de artistas, estado (Publicada u Oculta) y botones Editar y Publicar/Ocultar.
 - Ventana **"Agregar nueva fuente"** o **"Gestionar fuente"**: datos de la tipografía (nombre, artista, categoría, precio por peso, precio de la familia opcional y descripción) y subida de variantes (TTF, OTF, WOFF o WOFF2) con el resultado por archivo y la opción "Publicar ahora".
+- **Fuente gratuita:** una casilla que oculta los precios; el cliente ve "Gratis" y solo paga la licencia si no elige la personal. Se puede cambiar después en "Gestionar fuente"; al quitarla se pide un precio para los pesos que no tengan.
 
 ### Navegación y permisos
 
@@ -141,7 +143,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 
 ### Pendientes
 
-Estas pantallas existen pero aún muestran "Próximamente": `/admin/dashboard`, `/mis-fuentes`; `/artistas` (listado para clientes) aún no tiene página.
+Estas pantallas existen pero aún muestran "Próximamente": `/admin/dashboard`, `/mis-fuentes`; `/artistas` (listado para clientes) aún no tiene página, por eso no aparece en el menú.
 
 ### Pruebas conocidas
 

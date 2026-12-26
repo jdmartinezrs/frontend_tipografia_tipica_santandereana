@@ -21,7 +21,7 @@ describe('MainSidebar', () => {
     currentUser.set({ ...currentUser()!, usuarioId: 2, nombre: 'Cliente', username: 'cliente', email: 'c@example.com', rol: 'CLIENTE' });
     fixture.detectChanges();
     expect(Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a')).map((a) => a.getAttribute('href')))
-      .toEqual(['/fuentes', '/artistas', '/settings']);
+      .toEqual(['/fuentes', '/settings']);
   });
 
   it('shows three admin links under /admin', () => {

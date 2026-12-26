@@ -23,6 +23,19 @@ describe('FontCard', () => {
     expect(fixture.nativeElement.querySelector('a').getAttribute('href')).toBe('/fuentes/fuente-demo'); // RF-09 RN-1
   });
 
+  it('sin texto de prueba muestra el nombre de la fuente', () => {
+    load = vi.fn().mockResolvedValue(undefined);
+    TestBed.configureTestingModule({ imports: [FontCard], providers: [provideRouter([]), { provide: FontLoader, useValue: { load } }] });
+    const fixture = TestBed.createComponent(FontCard);
+    fixture.componentRef.setInput('font', item);
+    const sample = () => { fixture.detectChanges(); return fixture.nativeElement.querySelector('span').textContent; };
+    expect(sample()).toBe('Fuente');
+    fixture.componentRef.setInput('text', 'Hola');
+    expect(sample()).toBe('Hola');
+    fixture.componentRef.setInput('text', '   ');
+    expect(sample()).toBe('Fuente');
+  });
+
   it('RF-10 RN-3 · el artista enlaza a su perfil y se puede ocultar', () => {
     load = vi.fn().mockResolvedValue(undefined);
     TestBed.configureTestingModule({ imports: [FontCard], providers: [provideRouter([]), { provide: FontLoader, useValue: { load } }] });

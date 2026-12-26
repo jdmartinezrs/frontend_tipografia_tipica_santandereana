@@ -40,7 +40,7 @@ export class ArtistPage {
   readonly page = signal(0);
   readonly totalPages = signal(1);
   readonly total = signal(0);
-  readonly previewText = signal('ADSO');
+  readonly previewText = signal('');
   readonly searchControl = new FormControl('', { nonNullable: true });
 
   constructor() {
