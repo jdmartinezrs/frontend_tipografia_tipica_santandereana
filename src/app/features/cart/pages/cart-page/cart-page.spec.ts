@@ -1,10 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { of, tap, throwError } from 'rxjs';
 import { FontLoader } from '../../../fonts/services/font-loader.service';
 import { Cart, CartItem } from '../../models/cart';
 import { CartService } from '../../services/cart.service';
+import { PurchaseService } from '../../services/purchase.service';
 import { CartPage } from './cart-page';
 
 const w = (id: number, peso: string) => ({ id, peso, grosor: 400, estilo: 'NORMAL' as const, previewUrl: null });
@@ -29,16 +30,17 @@ describe('CartPage (RF-12 a RF-15)', () => {
       cart, load: vi.fn(() => answer(initial)), add: vi.fn(() => answer(base)),
       changeLicense: vi.fn(() => answer(initial)), remove: vi.fn(() => answer(empty)),
     };
+    const purchases = { start: vi.fn(() => of({ id: 5, urlPago: 'https://checkout.wompi.co/p/?x' as string | null })), goToCheckout: vi.fn(() => true) };
     TestBed.configureTestingModule({
       imports: [CartPage],
-      providers: [provideRouter([]), { provide: CartService, useValue: service }, { provide: FontLoader, useValue: { load: vi.fn().mockResolvedValue(undefined) } }],
+      providers: [provideRouter([]), { provide: CartService, useValue: service }, { provide: PurchaseService, useValue: purchases }, { provide: FontLoader, useValue: { load: vi.fn().mockResolvedValue(undefined) } }],
     });
     const fixture = TestBed.createComponent(CartPage);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     const button = (text: string) => [...el.querySelectorAll('button')].find((b) => b.textContent!.includes(text))!;
     const click = (b: HTMLElement) => { b.click(); fixture.detectChanges(); };
-    return { fixture, el, service, button, click, text: () => el.textContent!.replace(/\s+/g, ' ') };
+    return { fixture, el, service, purchases, button, click, text: () => el.textContent!.replace(/\s+/g, ' ') };
   }
 
   it('RF-12 y RF-15 · muestra la selección y el total que envía el servidor', () => {
@@ -142,9 +144,34 @@ describe('CartPage (RF-12 a RF-15)', () => {
     expect(button('Ir a pagar').disabled).toBe(true);
   });
 
-  it('RN-10 · pagar avisa que aún no está disponible', () => {
-    const { button, click, text } = render(base);
+  it('RF-16 CA-1 · pagar crea la compra y lleva a la pasarela una sola vez', () => {
+    const { fixture, service, button, click, purchases, text } = render(base);
+    expect(text()).toContain('No guardamos los datos de tu tarjeta.');
     click(button('Ir a pagar'));
-    expect(text()).toContain('El pago estará disponible próximamente.');
+    expect(purchases.start).toHaveBeenCalledExactlyOnceWith(65);
+    expect(purchases.goToCheckout).toHaveBeenCalledWith('https://checkout.wompi.co/p/?x');
+    expect(button('Ir a pagar').disabled).toBe(true);
+    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+    fixture.detectChanges();
+    expect(button('Ir a pagar').disabled).toBe(false);
+    expect(service.load).toHaveBeenCalledTimes(2);
+  });
+
+  it('RF-16 RN-2 · si el total cambió, avisa y actualiza el carrito', () => {
+    const { service, button, click, purchases, text } = render(base);
+    purchases.start.mockReturnValue(throwError(() => ({ status: 409, error: { mensaje: 'El total cambió.' } })) as never);
+    click(button('Ir a pagar'));
+    expect(text()).toContain('El total cambió.');
+    expect(service.load).toHaveBeenCalledTimes(2);
+    expect(purchases.goToCheckout).not.toHaveBeenCalled();
+  });
+
+  it('RF-16 RN-12 · lo gratuito va directo al resultado', () => {
+    const { button, click, purchases } = render({ ...base, resumen: { ...base.resumen, total: 0 } });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    purchases.start.mockReturnValue(of({ id: 5, urlPago: null }));
+    click(button('Obtener gratis'));
+    expect(navigate).toHaveBeenCalledWith(['/carrito/resultado'], { queryParams: { compra: 5 } });
+    expect(purchases.goToCheckout).not.toHaveBeenCalled();
   });
 });

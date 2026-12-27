@@ -6,4 +6,9 @@ export const CART_ROUTES: Routes = [
     title: 'Mi carrito | Tipografía Típica',
     loadComponent: () => import('./pages/cart-page/cart-page').then((m) => m.CartPage),
   },
+  {
+    path: 'resultado',
+    title: 'Resultado del pago | Tipografía Típica',
+    loadComponent: () => import('./pages/payment-result-page/payment-result-page').then((m) => m.PaymentResultPage),
+  },
 ];

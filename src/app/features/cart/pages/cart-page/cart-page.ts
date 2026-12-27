@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { formatPrice, priceOrFree } from '../../../../shared/utils/price';
 import { apiErrorMessage } from '../../../auth/services/password-recovery.service';
@@ -8,6 +8,7 @@ import { LicenseOption, Variante } from '../../../fonts/models/font-item';
 import { FontLoader, previewFamily } from '../../../fonts/services/font-loader.service';
 import { Cart, CartItem, FamilySuggestion } from '../../models/cart';
 import { CartService } from '../../services/cart.service';
+import { PurchaseService } from '../../services/purchase.service';
 
 /** Tiempo que se ve un aviso antes de ocultarse. */
 const NOTICE_MS = 8000;
@@ -17,9 +18,12 @@ const NOTICE_MS = 8000;
   selector: 'app-cart-page',
   imports: [RouterLink],
   templateUrl: './cart-page.html',
+  host: { '(window:pageshow)': 'onPageShow($event)' },
 })
 export class CartPage {
   private readonly service = inject(CartService);
+  private readonly purchases = inject(PurchaseService);
+  private readonly router = inject(Router);
   private readonly fontLoader = inject(FontLoader);
 
   readonly cart = this.service.cart;
@@ -74,8 +78,32 @@ export class CartPage {
     this.save(this.service.add({ tipografiaId: s.tipografiaId, licenciaId: s.licenciaId, familia: true }), `Ahora llevas la familia completa de ${s.nombre}.`);
   }
 
-  /** RN-10 · El pago es otro requisito. */
-  pay(): void { this.show('El pago estará disponible próximamente.'); }
+  /** RF-16 · Crea la compra y sale hacia la pasarela; lo gratuito no pasa por ella. */
+  pay(): void {
+    const total = this.cart()?.resumen.total;
+    if (total === undefined || !this.canPay()) return;
+    this.saving.set(true);
+    this.error.set('');
+    this.clearNotice();
+    this.purchases.start(total).subscribe({
+      next: (p) => {
+        if (!p.urlPago) { void this.router.navigate(['/carrito/resultado'], { queryParams: { compra: p.id } }); return; }
+        if (this.purchases.goToCheckout(p.urlPago)) return;                       // sigue bloqueado hasta salir de la página
+        this.saving.set(false);
+        this.error.set('No se pudo abrir la página de pago. Inténtalo de nuevo.');
+      },
+      error: (e: HttpErrorResponse) => {
+        this.error.set(apiErrorMessage(e, 'No se pudo iniciar el pago. Inténtalo de nuevo.'));
+        this.saving.set(false);
+        if (e.status === 409) this.reload();                                      // el total o los productos cambiaron
+      },
+    });
+  }
+
+  /** Al volver con "Atrás" desde la pasarela, el navegador restaura la página con los botones bloqueados. */
+  onPageShow(event: PageTransitionEvent): void {
+    if (event.persisted) { this.saving.set(false); this.reload(); }
+  }
 
   toggle(id: number): void {
     const next = new Set(this.expanded());
