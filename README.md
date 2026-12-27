@@ -45,6 +45,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 | RF-10 · Perfil público del artista | En `develop` | [RF-10](docs/specs/RF-10-perfil-artista.md) |
 | RF-12 a RF-15 · Carrito de compras | En `develop` | [RF-12-15](docs/specs/RF-12-15-carrito.md) |
 | Fuentes gratuitas | En `develop` | [Fuentes gratuitas](docs/specs/fuentes-gratuitas.md) |
+| RF-16 · Pagos externos seguros | En `develop` | [RF-16](docs/specs/RF-16-pagos.md) |
 | RNF-01 · Tratamiento de datos personales | En `develop` | [RNF-01](docs/specs/RNF-01-tratamiento-datos.md) |
 | Registro y administración de fuentes | En `develop` (anteriores a las specs) | — |
 
@@ -127,7 +128,13 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 - **Sugerencia de familia:** si los pesos sueltos cuestan igual o más que la familia, aparece un aviso con el ahorro y el botón "Cambiar a familia".
 - **Todos los pesos = familia:** elegir todos los pesos, juntos o uno por uno, se cobra como familia completa; el detalle de la fuente ya muestra ese total.
 - **Resumen:** fuentes, licencias, ahorro y total, siempre calculados por el backend; el frontend no suma ni envía precios.
-- Un producto que ya no se vende muestra un aviso, no suma e impide pagar. "Ir a pagar" avisa que el pago aún no está disponible (es otro requisito).
+- Un producto que ya no se vende muestra un aviso, no suma e impide pagar.
+
+### RF-16 · Pagos externos seguros
+
+- **"Ir a pagar"** crea la compra en el servidor y lleva a la página de Wompi, donde el cliente paga con tarjeta, PSE o Nequi. La aplicación no tiene ningún campo para datos de tarjeta.
+- Si el total cambió desde que se mostró, lo avisa y actualiza el carrito. Con total $0, el botón dice **"Obtener gratis"** y no pasa por la pasarela.
+- **Resultado:** `/carrito/resultado` muestra si la compra se confirmó, sigue en proceso o se rechazó, siempre según el servidor. Los pagos en proceso se consultan solos durante un minuto.
 
 ### Administración de fuentes (administrador)
 
