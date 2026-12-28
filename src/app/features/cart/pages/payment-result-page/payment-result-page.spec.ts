@@ -7,7 +7,7 @@ import { PurchaseService } from '../../services/purchase.service';
 import { PaymentResultPage } from './payment-result-page';
 
 const paid: Purchase = {
-  id: 5, referencia: 'TTS-1', estado: 'PAGADA', total: 65, metodoPago: 'NEQUI', fecha: '2026-12-26T10:00:00Z', urlPago: null,
+  id: 5, referencia: 'TTS-1', estado: 'PAGADA', total: 65, metodoPago: 'NEQUI', fecha: '2026-12-26T10:00:00Z', urlPago: null, cupon: null, descuento: 0,
   items: [{ nombre: 'Londrina', peso: null, licencia: 'COMERCIAL', subtotal: 65 }],
 };
 

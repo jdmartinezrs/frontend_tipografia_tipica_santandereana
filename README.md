@@ -47,6 +47,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 | Fuentes gratuitas | En `develop` | [Fuentes gratuitas](docs/specs/fuentes-gratuitas.md) |
 | RF-16 · Pagos externos seguros | En `develop` | [RF-16](docs/specs/RF-16-pagos.md) |
 | RF-17 · Registro y estado de la compra | Backend, sin pantallas nuevas | [RF-17](docs/specs/RF-17-estado-compra.md) |
+| RF-19 · Cupones y promociones | En `develop` | [RF-19](docs/specs/RF-19-cupones.md) |
 | RNF-01 · Tratamiento de datos personales | En `develop` | [RNF-01](docs/specs/RNF-01-tratamiento-datos.md) |
 | Registro y administración de fuentes | En `develop` (anteriores a las specs) | — |
 
@@ -136,6 +137,11 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 - **"Ir a pagar"** crea la compra en el servidor y lleva a la página de Wompi, donde el cliente paga con tarjeta, PSE o Nequi. La aplicación no tiene ningún campo para datos de tarjeta.
 - Si el total cambió desde que se mostró, lo avisa y actualiza el carrito. Con total $0, el botón dice **"Obtener gratis"** y no pasa por la pasarela.
 - **Resultado:** `/carrito/resultado` muestra si la compra se confirmó, sigue en proceso o se rechazó, siempre según el servidor. Los pagos en proceso se consultan solos durante un minuto.
+
+### RF-19 · Cupones y promociones
+
+- **Cliente:** en el resumen de `/carrito`, el campo "¿Tienes un cupón?" aplica un código; el servidor calcula el descuento. Si el cupón deja de servir, se avisa ahí mismo y no descuenta.
+- **Administración:** `/admin/cupones`. Tabla con descuento, vigencia, usos y estado, y botones Crear, Editar y Activar/Desactivar. Un cupón aplica a todo el carrito o a fuentes elegidas.
 
 ### Administración de fuentes (administrador)
 

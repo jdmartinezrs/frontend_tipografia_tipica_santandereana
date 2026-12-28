@@ -8,6 +8,9 @@ export interface Purchase {
   fecha: string;
   /** `peso` nulo = familia completa. */
   items: { nombre: string; peso: string | null; licencia: string; subtotal: number }[];
+  /** RF-19 · Código usado; los `subtotal` van antes de este descuento. */
+  cupon: string | null;
+  descuento: number;
   /** Solo al crear una compra que se paga en la pasarela. */
   urlPago: string | null;
 }

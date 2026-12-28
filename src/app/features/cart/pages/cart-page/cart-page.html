@@ -104,9 +104,35 @@
           <dl class="mt-4 space-y-1.5 text-sm" [class.opacity-60]="saving()">
             <div class="flex justify-between gap-4"><dt>Fuentes</dt><dd class="font-bold">{{ price(c.resumen.productos) }}</dd></div>
             <div class="flex justify-between gap-4"><dt>Licencias</dt><dd class="font-bold">{{ price(c.resumen.licencias) }}</dd></div>
+            @if (c.resumen.descuento > 0) {
+              <div class="flex justify-between gap-4" data-discount><dt>Cupón</dt><dd class="font-bold">-{{ price(c.resumen.descuento) }}</dd></div>
+            }
             <div class="flex items-baseline justify-between gap-4 border-t border-[#2b1b3d]/60 pt-3"><dt class="text-lg">Total</dt><dd class="text-3xl font-bold" data-total>{{ price(c.resumen.total) }}</dd></div>
           </dl>
           @if (c.resumen.ahorro > 0) { <p class="mt-2 text-sm">Ahorras {{ price(c.resumen.ahorro) }} por llevar familias completas.</p> }
+          <!-- RF-19 -->
+          @if (c.cupon; as cupon) {
+            <div class="mt-4 flex items-start justify-between gap-3 rounded-lg bg-brand-yellow-soft px-3 py-2 text-sm">
+              <div class="min-w-0">
+                <p class="font-semibold break-all">{{ cupon.codigo }}</p>
+                <p [attr.role]="cupon.aviso ? 'status' : null" [class.text-red-900]="cupon.aviso" [class.font-medium]="cupon.aviso">{{ cupon.aviso ?? cupon.descripcion }}</p>
+              </div>
+              <button type="button" [disabled]="saving()" (click)="removeCoupon()" [attr.aria-label]="'Quitar el cupón ' + cupon.codigo"
+                class="shrink-0 cursor-pointer font-medium underline underline-offset-2 disabled:cursor-default disabled:opacity-50">Quitar</button>
+            </div>
+          } @else {
+            <form class="mt-4" (submit)="$event.preventDefault(); applyCoupon()">
+              <label for="coupon" class="text-sm font-medium">¿Tienes un cupón?</label>
+              <div class="mt-1 flex gap-2">
+                <input id="coupon" [formControl]="couponControl" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código"
+                  [attr.aria-invalid]="couponError() ? true : null" [attr.aria-describedby]="couponError() ? 'coupon-error' : null"
+                  class="min-w-0 flex-1 rounded-lg bg-brand-yellow-soft px-3 py-2 text-base uppercase outline-none placeholder:normal-case placeholder:text-[#2b1b3d]/70 focus:ring-2 focus:ring-[#2b1b3d]" />
+                <button type="submit" [disabled]="saving()"
+                  class="cursor-pointer rounded-lg border border-[#2b1b3d] px-3 text-sm font-semibold transition hover:bg-brand-yellow-soft/40 disabled:cursor-default disabled:opacity-50">Aplicar</button>
+              </div>
+            </form>
+          }
+          @if (couponError()) { <p id="coupon-error" role="alert" class="mt-1.5 text-sm font-medium text-red-900">{{ couponError() }}</p> }
           @if (hasUnavailable()) { <p class="mt-3 text-sm font-medium">Revisa los productos con aviso antes de pagar.</p> }
           <button type="button" [disabled]="!canPay()" (click)="pay()"
             class="mt-5 w-full cursor-pointer rounded-full bg-brand-yellow-soft px-6 py-2.5 font-semibold shadow-md transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">{{ c.resumen.total > 0 ? 'Ir a pagar' : 'Obtener gratis' }}</button>
