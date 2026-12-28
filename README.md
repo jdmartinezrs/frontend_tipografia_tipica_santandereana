@@ -49,7 +49,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 | RF-16 · Pagos externos seguros | En `develop` | [RF-16](docs/specs/RF-16-pagos.md) |
 | RF-17 · Registro y estado de la compra | Backend, sin pantallas nuevas | [RF-17](docs/specs/RF-17-estado-compra.md) |
 | RF-19 · Cupones y promociones | En `develop` | [RF-19](docs/specs/RF-19-cupones.md) |
-| RF-23 a RF-25 · Mis fuentes, descargas y auditoría | En `feature/frontMisFuentesRF23` | [RF-23-25](docs/specs/RF-23-25-mis-fuentes.md) |
+| RF-23 a RF-25 · Mis fuentes, descargas y auditoría | En `develop` | [RF-23-25](docs/specs/RF-23-25-mis-fuentes.md) |
 | RNF-01 · Tratamiento de datos personales | En `develop` | [RNF-01](docs/specs/RNF-01-tratamiento-datos.md) |
 | Registro y administración de fuentes | En `develop` (anteriores a las specs) | — |
 
