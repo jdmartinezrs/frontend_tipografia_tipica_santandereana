@@ -61,6 +61,9 @@ export interface CreateAdminFont {
 /** Al quitar la marca, `precio` se aplica a los pesos que no tengan uno. */
 export interface FreeFontChange { gratuita: boolean; precio?: number; precioFamilia?: number; }
 
+/** `pesos` trae solo los que cambian; `precioFamilia` null quita la oferta de familia. */
+export interface FontPrices { pesos: { id: number; precio: number }[]; precioFamilia: number | null; }
+
 export interface VariantUploadResult {
   archivo: string;
   estado: VariantUploadStatus;

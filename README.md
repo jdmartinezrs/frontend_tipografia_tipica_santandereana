@@ -45,6 +45,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 | RF-10 · Perfil público del artista | En `develop` | [RF-10](docs/specs/RF-10-perfil-artista.md) |
 | RF-12 a RF-15 · Carrito de compras | En `develop` | [RF-12-15](docs/specs/RF-12-15-carrito.md) |
 | Fuentes gratuitas | En `develop` | [Fuentes gratuitas](docs/specs/fuentes-gratuitas.md) |
+| Cambio de precios de una fuente | En `develop` | [Precios](docs/specs/precios-fuentes.md) |
 | RF-16 · Pagos externos seguros | En `develop` | [RF-16](docs/specs/RF-16-pagos.md) |
 | RF-17 · Registro y estado de la compra | Backend, sin pantallas nuevas | [RF-17](docs/specs/RF-17-estado-compra.md) |
 | RF-19 · Cupones y promociones | En `develop` | [RF-19](docs/specs/RF-19-cupones.md) |
@@ -147,6 +148,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 
 - **Pantalla:** `/admin/fuentes`. Tabla de 10 fuentes por página, las recién agregadas primero, con búsqueda, con el mismo diseño que la de artistas, estado (Publicada u Oculta) y botones Editar y Publicar/Ocultar.
 - Ventana **"Agregar nueva fuente"** o **"Gestionar fuente"**: datos de la tipografía (nombre, artista, categoría, precio por peso, precio de la familia opcional y descripción) y subida de variantes (TTF, OTF, WOFF o WOFF2) con el resultado por archivo y la opción "Publicar ahora".
+- **Precios:** en "Gestionar fuente" se cambia el precio de cada peso, o el mismo para todos, y el de la familia. No hace falta subir archivos. Spec: [precios](docs/specs/precios-fuentes.md).
 - **Fuente gratuita:** una casilla que oculta los precios; el cliente ve "Gratis" y solo paga la licencia si no elige la personal. Se puede cambiar después en "Gestionar fuente"; al quitarla se pide un precio para los pesos que no tengan.
 
 ### Navegación y permisos
