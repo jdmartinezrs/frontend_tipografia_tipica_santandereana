@@ -12,7 +12,7 @@ const RETRY_MS = 5000;
 const MAX_RETRIES = 12;
 
 const MESSAGES: Record<Purchase['estado'], { title: string; text: string }> = {
-  PAGADA: { title: '¡Compra confirmada!', text: 'Registramos tus fuentes y sus licencias.' },
+  PAGADA: { title: '¡Compra confirmada!', text: 'Tus fuentes y sus licencias ya están en «Mis fuentes».' },
   PENDIENTE: { title: 'Tu pago está en proceso', text: 'Algunos medios, como PSE, tardan unos minutos en confirmar. Puedes cerrar esta página: tu compra se actualizará sola.' },
   FALLIDA: { title: 'El pago no se aprobó', text: 'Tu carrito sigue igual. Puedes intentarlo de nuevo o usar otro medio de pago.' },
   CANCELADA: { title: 'Este pago se canceló', text: 'La compra no está activa.' },
