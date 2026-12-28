@@ -41,7 +41,7 @@ export const routes: Routes = [
           { path: 'fuentes', loadChildren: () => import('./features/fonts/fonts.routes').then((m) => m.FONTS_ROUTES) },
           { path: 'artistas', loadChildren: () => import('./features/artists/artists.routes').then((m) => m.ARTISTS_ROUTES) },
           { path: 'carrito', loadChildren: () => import('./features/cart/cart.routes').then((m) => m.CART_ROUTES) },
-          { path: 'mis-fuentes', loadComponent: () => import('./features/admin/pages/my-fonts-page').then((m) => m.MyFontsPage) },
+          { path: 'mis-fuentes', title: 'Mis fuentes | Tipografía Típica', loadComponent: () => import('./features/library/my-fonts-page').then((m) => m.MyFontsPage) },
           { path: 'settings', title: 'Configuración | Tipografía Típica', loadComponent: () => import('./features/settings/pages/settings-page/settings-page').then((m) => m.SettingsPage) },
         ],
       },

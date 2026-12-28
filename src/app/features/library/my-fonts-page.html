@@ -1,0 +1,97 @@
+<div class="mx-auto w-full max-w-7xl pb-10 text-brand-yellow">
+  <h1 class="text-5xl leading-tight md:text-6xl">Mis fuentes</h1>
+
+  @if (loadError()) {
+    <div class="mx-auto mt-12 max-w-xl rounded-2xl bg-white/10 p-8 text-center text-white">
+      <p role="alert">{{ loadError() }}</p>
+      <button type="button" class="mt-4 cursor-pointer rounded-full bg-brand-yellow px-5 py-2 font-semibold text-[#2b1b3d]" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (!purchases()) {
+    <p role="status" class="mt-16 text-center text-white/80">Cargando tus fuentes…</p>
+  } @else if (fonts().length === 0) {
+    <div class="mx-auto mt-12 max-w-xl rounded-2xl bg-white/10 p-8 text-center text-white">
+      <h2 class="text-lg font-semibold">Aún no tienes fuentes.</h2>
+      <p class="mt-1 text-sm text-white/80">Cuando se confirme el pago de una compra, podrás descargarla aquí.</p>
+      <a routerLink="/fuentes" class="mt-5 inline-block rounded-full bg-brand-yellow px-6 py-2 font-semibold text-[#2b1b3d]">Explorar fuentes</a>
+    </div>
+  } @else {
+    <ul class="mt-6 space-y-5" aria-label="Fuentes compradas">
+      @for (entry of fonts(); track entry.font.id) {
+        @let font = entry.font;
+        <li class="rounded-3xl bg-gradient-to-b from-brand-yellow to-brand-gold px-5 py-5 text-[#2b1b3d] shadow-xl sm:px-7">
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
+            <p class="w-60 max-w-full truncate rounded-md bg-brand-yellow-soft px-4 py-3 text-2xl leading-snug" [title]="font.nombre"
+              [style.font-family]="fontFamily(font, font.pesos[0])" [style.font-weight]="font.pesos[0]?.grosor" [style.font-style]="font.pesos[0]?.estilo === 'ITALICA' ? 'italic' : 'normal'">{{ font.nombre }}</p>
+            <div class="min-w-0 flex-1 basis-48">
+              <h2 class="font-semibold break-words"><span class="sr-only">{{ font.nombre }}, </span>{{ title(font) }}</h2>
+              <p class="text-sm">@if (font.familia) { {{ font.pesos.length }} {{ font.pesos.length === 1 ? 'peso' : 'pesos' }} · }{{ font.artista }}</p>
+              <p class="text-sm">Licencia {{ licenseName(font.licencia) }} · Comprada el {{ entry.date | date: 'dd/MM/yyyy' }}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              @if (!font.familia) {
+                @for (w of font.pesos; track w.id) { @for (file of w.archivos; track file.id) {
+                  <button type="button" [disabled]="!!downloading()" (click)="download(font, file)" [attr.aria-label]="'Descargar ' + file.nombre"
+                    class="cursor-pointer rounded-full bg-brand-yellow-soft px-5 py-2 text-sm font-semibold shadow-md transition hover:brightness-105 disabled:cursor-default disabled:opacity-50">{{ downloading() === file.nombre ? 'Preparando…' : 'Descargar ' + file.formato }}</button>
+                } }
+              } @else if (font.pesos.length) {
+                <button type="button" (click)="toggle(font)" [attr.aria-expanded]="expanded().has(font.id)" [attr.aria-controls]="'pesos-' + font.id"
+                  class="cursor-pointer rounded-full border border-[#2b1b3d] px-5 py-2 text-sm font-semibold transition hover:bg-brand-yellow-soft/40">{{ expanded().has(font.id) ? 'Ocultar pesos' : 'Ver pesos' }}</button>
+              }
+              @if (hasZip(font)) {
+                <button type="button" [disabled]="!!downloading()" (click)="download(font)" [attr.aria-label]="'Descargar todo ' + font.nombre + ' en ZIP'"
+                  class="cursor-pointer rounded-full bg-[#2b1b3d] px-5 py-2 text-sm font-semibold text-brand-yellow shadow-md transition hover:brightness-125 disabled:cursor-default disabled:opacity-50">{{ downloading() === font.slug + '.zip' ? 'Preparando…' : 'Descargar todo (ZIP)' }}</button>
+              }
+            </div>
+          </div>
+
+          @if (!hasFiles(font)) { <p class="mt-3 text-sm font-medium">Sus archivos no están disponibles. Escríbenos para ayudarte.</p> }
+          @if (error()?.font === font.id) { <p role="alert" class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-900">{{ error()!.text }}</p> }
+          @if (font.pesosNuevos > 0) {
+            <p class="mt-3 text-sm">
+              {{ font.pesosNuevos === 1 ? 'Se agregó 1 peso' : 'Se agregaron ' + font.pesosNuevos + ' pesos' }} a esta familia después de tu compra, que no {{ font.pesosNuevos === 1 ? 'está incluido' : 'están incluidos' }}.
+              <a [routerLink]="['/fuentes', font.slug]" class="font-semibold underline underline-offset-2">Ver la fuente</a>
+            </p>
+          }
+          @if (font.familia && expanded().has(font.id)) {
+            <ul [id]="'pesos-' + font.id" class="mt-4 divide-y divide-[#2b1b3d]/20 border-t border-[#2b1b3d]/20">
+              @for (w of font.pesos; track w.id) {
+                <li class="flex flex-wrap items-center justify-between gap-3 py-2.5">
+                  <span class="min-w-0 text-lg break-words" [style.font-family]="fontFamily(font, w)" [style.font-weight]="w.grosor" [style.font-style]="w.estilo === 'ITALICA' ? 'italic' : 'normal'">{{ font.nombre }} {{ weightName(w) }}</span>
+                  <span class="flex flex-wrap gap-2">
+                    @for (file of w.archivos; track file.id) {
+                      <button type="button" [disabled]="!!downloading()" (click)="download(font, file)" [attr.aria-label]="'Descargar ' + file.nombre"
+                        class="cursor-pointer rounded-full bg-brand-yellow-soft px-4 py-1.5 text-sm font-semibold shadow-md transition hover:brightness-105 disabled:cursor-default disabled:opacity-50">{{ downloading() === file.nombre ? 'Preparando…' : file.formato }}</button>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </li>
+      }
+    </ul>
+
+    <section aria-labelledby="historial-titulo" class="mt-10">
+      <h2 id="historial-titulo" class="text-2xl font-semibold">Historial de compras</h2>
+      <ul class="mt-4 divide-y divide-white/15 rounded-2xl bg-white/10 px-5 text-white">
+        @for (p of purchases(); track p.id) {
+          <li class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 py-4">
+            <div class="min-w-0 flex-1 basis-64">
+              <p class="font-semibold">{{ p.fecha | date: 'dd/MM/yyyy, h:mm a' }}</p>
+              <p class="mt-1 text-sm break-words text-white/90">{{ products(p) }}</p>
+              <p class="mt-1 text-xs break-all text-white/80">Referencia: {{ p.referencia }}</p>
+            </div>
+            <div class="sm:text-right">
+              <p class="text-xl font-bold text-brand-yellow">{{ price(p.total) }}</p>
+              <p class="text-sm text-white/90">{{ methodName(p) }}</p>
+              @if (p.descuento > 0) { <p class="text-sm break-all text-white/90">Cupón {{ p.cupon }}: -{{ price(p.descuento) }}</p> }
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <p role="status" class="sticky bottom-0 z-20 mx-auto mt-4 w-fit max-w-full text-sm break-all text-white"
+      [class]="notice() || downloading() ? 'rounded-xl bg-brand-purple-dark px-5 py-3 shadow-lg ring-1 ring-brand-yellow' : ''">{{ downloading() ? 'Preparando ' + downloading() + '…' : notice() }}</p>
+  }
+</div>

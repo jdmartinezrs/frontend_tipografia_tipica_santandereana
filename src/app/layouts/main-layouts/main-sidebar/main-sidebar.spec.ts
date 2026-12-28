@@ -17,11 +17,11 @@ describe('MainSidebar', () => {
     fixture = TestBed.createComponent(MainSidebar);
   });
 
-  it('shows two client links and the settings button at the bottom', () => {
+  it('shows the client links and the settings button at the bottom', () => {
     currentUser.set({ ...currentUser()!, usuarioId: 2, nombre: 'Cliente', username: 'cliente', email: 'c@example.com', rol: 'CLIENTE' });
     fixture.detectChanges();
     expect(Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a')).map((a) => a.getAttribute('href')))
-      .toEqual(['/fuentes', '/settings']);
+      .toEqual(['/fuentes', '/mis-fuentes', '/settings']);
   });
 
   it('shows three admin links under /admin', () => {
