@@ -47,7 +47,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 | Fuentes gratuitas | En `develop` | [Fuentes gratuitas](docs/specs/fuentes-gratuitas.md) |
 | RF-16 · Pagos externos seguros | En `develop` | [RF-16](docs/specs/RF-16-pagos.md) |
 | RF-17 · Registro y estado de la compra | Backend, sin pantallas nuevas | [RF-17](docs/specs/RF-17-estado-compra.md) |
-| RF-19 · Cupones y promociones | En `feature/frontCuponesRF19` | [RF-19](docs/specs/RF-19-cupones.md) |
+| RF-19 · Cupones y promociones | En `develop` | [RF-19](docs/specs/RF-19-cupones.md) |
 | RNF-01 · Tratamiento de datos personales | En `develop` | [RNF-01](docs/specs/RNF-01-tratamiento-datos.md) |
 | Registro y administración de fuentes | En `develop` (anteriores a las specs) | — |
 
