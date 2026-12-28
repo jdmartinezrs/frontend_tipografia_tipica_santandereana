@@ -8,6 +8,7 @@ import {
   CategoryOption,
   CreateAdminFont,
   FontStatus,
+  FontPrices,
   FreeFontChange,
   PageResponse,
   VariantUploadResponse,
@@ -45,6 +46,10 @@ export class AdminFontsService {
 
   setFree(id: number, change: FreeFontChange): Observable<AdminFont> {
     return this.http.patch<AdminFont>(`${this.baseUrl}/tipografias/${id}/gratuita`, change);
+  }
+
+  setPrices(id: number, prices: FontPrices): Observable<AdminFont> {
+    return this.http.put<AdminFont>(`${this.baseUrl}/tipografias/${id}/precios`, prices);
   }
 
   listArtists(): Observable<ArtistOption[]> {

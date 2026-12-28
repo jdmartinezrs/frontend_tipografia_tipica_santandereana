@@ -5,11 +5,15 @@ import { firstValueFrom } from 'rxjs';
 import { FormField } from '../../../shared/components/form-field/form-field';
 import { SelectField, SelectOption } from '../../../shared/components/select-field/select-field';
 import { AppButton } from '../../../shared/components/app-button/app-button';
+import { formatPrice } from '../../../shared/utils/price';
 import { AdminFontsService } from '../admin-fonts.service';
 import { AdminFont, ArtistOption, CategoryOption, FontVariant, VariantUploadResult } from '../admin-fonts.models';
 
 export interface AdminFontDialogData { fontId?: number; }
 interface SelectedFile { file: File; price: FormControl<string>; }
+interface WeightPrice { id: number; saved: string; control: FormControl<string>; }
+
+const PRICE = [Validators.pattern(/^\d+(\.\d{1,2})?$/), Validators.min(0.01)];
 
 @Component({
   selector: 'app-admin-font-dialog',
@@ -52,28 +56,45 @@ interface SelectedFile { file: File; price: FormControl<string>; }
         }
         @if (!free.value) {
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
-            <app-form-field id="edit-font-price" label="Precio por peso" [control]="price" placeholder="Precio" />
-            @if (freeChanged()) { <app-form-field id="edit-font-family-price" label="Precio familia completa (opcional)" [control]="familyPrice" placeholder="Precio" /> }
+            @if (showBasePrice()) {
+              <div (input)="applyToAll()">
+                <app-form-field id="edit-font-price" label="Precio por peso" [control]="price" placeholder="Precio" />
+                @if (isEdit && !freeChanged() && weightPrices().length > 1) {
+                  <p class="mt-2 text-xs">Al cambiarlo se aplica a todos los pesos de abajo.</p>
+                }
+              </div>
+            }
+            @if (isEdit) {
+              <div>
+                <app-form-field id="edit-font-family-price" label="Precio familia completa (opcional)" [control]="familyPrice" placeholder="No se vende como familia" />
+                @if (familyCheck(); as check) {
+                  <p class="mt-2 text-xs" [class.font-semibold]="check.blocked" [class.text-red-800]="check.blocked" [attr.role]="check.blocked ? 'alert' : null">{{ check.text }}</p>
+                }
+              </div>
+            }
           </div>
         }
         @if (freeChanged()) {
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm">
-            <p>{{ free.value ? 'Los precios guardados se conservan por si dejas de ofrecerla gratis.' : 'El precio por peso se aplica a los pesos que no tengan uno.' }}</p>
-            <button type="button" class="rounded-full bg-[#2b1b3d] px-5 py-2 font-semibold text-white disabled:opacity-50" [disabled]="uploading()" (click)="applyFree()">Guardar cambio</button>
-          </div>
+            <p class="mt-3 text-sm">{{ free.value ? 'Los precios guardados se conservan por si dejas de ofrecerla gratis.' : 'El precio por peso se aplica a los pesos que no tengan uno.' }}</p>
         }
         <h3 class="mt-5 font-semibold">Pesos existentes</h3>
         @if (!(font()!.variantes?.length)) { <p class="mt-2 text-sm">Esta fuente aún no tiene pesos.</p> }
         @for (variant of font()!.variantes ?? []; track $index) {
           <div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/70 px-4 py-3 text-sm">
-            <span>{{ variant.peso }} {{ variant.estilo ?? '' }} · {{ font()!.gratuita ? 'Gratis' : (variant.precio ?? '—') }}</span>
-            <span>{{ variant.tienePreview ? 'Con vista previa' : 'Sin vista previa' }}</span>
+            <span>{{ variant.peso }} {{ variant.estilo === 'ITALICA' ? 'Cursiva' : '' }}<span class="block text-xs">{{ variant.tienePreview ? 'Con vista previa' : 'Sin vista previa' }}</span></span>
+            @if (weightPrice(variant); as w) {
+              <span class="text-right">
+                <input [formControl]="w.control" inputmode="decimal" autocomplete="off" [attr.aria-label]="'Precio de ' + variant.peso + (variant.estilo === 'ITALICA' ? ' Cursiva' : '')"
+                  [attr.aria-invalid]="w.control.touched && w.control.invalid ? true : null" class="h-10 w-32 rounded-lg border border-[#2b1b3d]/20 bg-white px-3 text-right text-[15px]" />
+                @if (w.control.touched && w.control.invalid) { <span role="alert" class="mt-1 block text-xs font-medium text-[#7a1f1f]">Precio no válido</span> }
+              </span>
+            } @else { <span>{{ free.value || font()!.gratuita ? 'Gratis' : (variant.precio ?? '—') }}</span> }
           </div>
         }
       }
 
       @if (fontId() && results().length === 0) {
-        <label for="font-files" class="mt-5 block text-sm font-semibold">Archivos de fuente</label>
+        <label for="font-files" class="mt-5 block text-sm font-semibold">{{ isEdit ? 'Agregar o reemplazar archivos (opcional)' : 'Archivos de fuente' }}</label>
         <div class="mt-2 rounded-2xl border-2 border-dashed border-[#2b1b3d]/40 bg-white/55 p-6 text-center" (dragover)="$event.preventDefault()" (drop)="onDrop($event)">
           <input id="font-files" type="file" multiple accept=".ttf,.otf,.woff2" class="sr-only" [disabled]="uploading()" (change)="onFileInput($event)" />
           <label for="font-files" class="cursor-pointer font-medium underline">Arrastra tus archivos aquí o haz clic para seleccionarlos</label>
@@ -90,7 +111,8 @@ interface SelectedFile { file: File; price: FormControl<string>; }
         }
       }
 
-      @if (uploading()) { <p class="mt-4 font-semibold" role="status">Subiendo {{ progress() }}…</p> }
+      @if (uploading()) { <p class="mt-4 font-semibold" role="status">{{ progress() ? 'Subiendo ' + progress() : 'Guardando' }}…</p> }
+      @if (nothingToSave()) { <p class="mt-4 text-sm" role="status">No hay cambios por guardar.</p> }
       @if (results().length) {
         <h3 class="mt-5 font-semibold">Resultado de la subida</h3>
         @for (result of results(); track $index) {
@@ -137,6 +159,9 @@ export class AdminFontDialog implements OnInit {
   readonly categoryId = new FormControl('', { nonNullable: true, validators: [Validators.required] });
   readonly price = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/), Validators.min(0.01)] });
   readonly familyPrice = new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^\d+(\.\d{1,2})?$/), Validators.min(0.01)] });
+  /** Precio de cada peso ya guardado. */
+  readonly weightPrices = signal<WeightPrice[]>([]);
+  readonly nothingToSave = signal(false);
   readonly free = new FormControl(false, { nonNullable: true });
   readonly description = new FormControl('', { nonNullable: true });
   private precioBase = 0;
@@ -147,11 +172,11 @@ export class AdminFontDialog implements OnInit {
     this.service.listCategories().subscribe({ next: (items: CategoryOption[]) => this.categoryOptions.set(items.map((item) => ({ value: String(item.id), label: item.nombre }))), error: (e) => this.setError(e) });
     if (this.fontId()) {
       this.loading.set(true);
-      this.service.get(this.fontId()!).subscribe({ next: (font) => { this.font.set(font); this.free.setValue(!!font.gratuita); if (font.precioFamilia) this.familyPrice.setValue(String(font.precioFamilia)); const savedPrice = font.variantes?.find((variant) => variant.precio != null)?.precio; if (savedPrice != null) { this.price.setValue(String(savedPrice)); this.precioBase = savedPrice; } this.loading.set(false); }, error: (e) => { this.setError(e); this.loading.set(false); } });
+      this.service.get(this.fontId()!).subscribe({ next: (font) => { this.showFont(font); this.free.setValue(!!font.gratuita); if (font.precioFamilia) this.familyPrice.setValue(String(font.precioFamilia)); const savedPrice = font.variantes?.find((variant) => variant.precio != null)?.precio; if (savedPrice != null) { this.price.setValue(String(savedPrice)); this.precioBase = savedPrice; } this.loading.set(false); }, error: (e) => { this.setError(e); this.loading.set(false); } });
     }
   }
 
-  submitLabel(): string { return this.uploadFailed ? 'Reintentar subida' : this.fontId() ? 'Subir archivos' : 'Guardar y subir archivos'; }
+  submitLabel(): string { return this.uploadFailed ? 'Reintentar subida' : !this.fontId() ? 'Guardar y subir archivos' : this.isEdit ? (this.files().length ? 'Guardar y subir archivos' : 'Guardar cambios') : 'Subir archivos'; }
   artistName(font: AdminFont): string { return typeof font.artista === 'string' ? font.artista : font.artista?.nombre ?? font.artistaNombre ?? '—'; }
   categoryName(font: AdminFont): string { return typeof font.categoria === 'string' ? font.categoria : font.categoria?.nombre ?? '—'; }
   formatSize(size: number): string { return `${(size / 1024 / 1024).toFixed(2)} MB`; }
@@ -178,7 +203,8 @@ export class AdminFontDialog implements OnInit {
 
   async save(): Promise<void> {
     if (this.uploading()) return;
-    this.error.set(''); this.nameError.set('');
+    this.error.set(''); this.nameError.set(''); this.nothingToSave.set(false);
+    if (this.isEdit && this.font()) { await this.saveEdit(); return; }
     if (!this.fontId()) {
       this.name.markAsTouched(); this.artistId.markAsTouched(); this.categoryId.markAsTouched(); this.price.markAsTouched(); this.familyPrice.markAsTouched();
       if (this.name.invalid || this.artistId.invalid || this.categoryId.invalid || (!this.free.value && (this.price.invalid || this.familyPrice.invalid))) return;
@@ -203,6 +229,62 @@ export class AdminFontDialog implements OnInit {
   /** Fuentes gratuitas RN-5 · La casilla no coincide con lo guardado. */
   freeChanged(): boolean { return this.isEdit && !!this.font() && this.free.value !== !!this.font()!.gratuita; }
 
+  private showFont(font: AdminFont): void {
+    this.font.set(font);
+    this.weightPrices.set((font.variantes ?? []).filter((v) => v.id != null).map((v) => {
+      const saved = v.precio == null ? '' : String(v.precio);
+      return { id: v.id!, saved, control: new FormControl(saved, { nonNullable: true, validators: [Validators.required, ...PRICE] }) };
+    }));
+  }
+
+  /** Solo se edita si la fuente ya se vende con precio. */
+  weightPrice(v: FontVariant): WeightPrice | undefined { return this.isEdit && !this.free.value && !this.freeChanged() ? this.weightPrices().find((w) => w.id === v.id) : undefined; }
+  /** Con un solo peso basta su propio precio. */
+  showBasePrice(): boolean { return !this.isEdit || this.freeChanged() || this.font()?.variantes?.length !== 1 || !this.precioBase; }
+  /** Precios de una fuente RN-7 · El precio de familia es aparte: aquí se ve si quedó desfasado. */
+  familyCheck(): { text: string; blocked: boolean } | null {
+    const prices = this.weightPrices().map((w) => Number(w.control.value));
+    if (this.freeChanged() || prices.length < 2 || prices.some((p) => !(p > 0))) return null;
+    const sum = Math.round(prices.reduce((a, b) => a + b, 0) * 100) / 100;
+    const separate = `Los ${prices.length} pesos por separado suman ${formatPrice(sum)}`;
+    const family = Number(this.familyPrice.value);
+    if (!this.familyPrice.value || !(family > 0)) return { text: `${separate}.`, blocked: false };
+    const highest = Math.max(...prices);
+    if (family < highest) return { text: `La familia no puede costar menos que uno de sus pesos (${formatPrice(highest)}). ${separate}.`, blocked: true };
+    if (family >= sum) return { text: `${separate}: la familia no ofrece ahorro.`, blocked: false };
+    return { text: `${separate}: el cliente ahorra ${Math.floor((1 - family / sum) * 100)} %.`, blocked: false };
+  }
+  /** Así ningún precio escrito arriba se pierde al guardar. */
+  applyToAll(): void { if (this.isEdit && !this.freeChanged()) this.weightPrices().forEach((w) => w.control.setValue(this.price.value)); }
+
+  /** Precios de una fuente RN-6 · Marca de gratuita, precios y, si hay, archivos. */
+  private async saveEdit(): Promise<void> {
+    const hasFiles = this.files().length > 0;
+    const freeChanged = this.freeChanged();
+    if (!(await this.applyFree())) return;
+    const prices = await this.savePrices();
+    if (prices === 'error') return;
+    if (hasFiles) await this.upload();
+    else if (freeChanged || prices === 'saved') this.dialogRef.close(true);
+    else this.nothingToSave.set(true);
+  }
+
+  private async savePrices(): Promise<'saved' | 'same' | 'error'> {
+    if (this.free.value) return 'same';
+    const changed = this.weightPrices().filter((w) => w.control.value !== w.saved);
+    const family = this.familyPrice.value ? Number(this.familyPrice.value) : null;
+    if (!changed.length && family === (this.font()!.precioFamilia ?? null)) return 'same';
+    changed.forEach((w) => w.control.markAsTouched());
+    this.familyPrice.markAsTouched();
+    if (this.familyPrice.invalid || changed.some((w) => w.control.invalid) || this.familyCheck()?.blocked) return 'error';
+    this.uploading.set(true);
+    try {
+      this.showFont(await firstValueFrom(this.service.setPrices(this.fontId()!, { pesos: changed.map((w) => ({ id: w.id, precio: Number(w.control.value) })), precioFamilia: family })));
+      return 'saved';
+    } catch (e) { this.error.set(this.serverMessage(e)); return 'error'; }
+    finally { this.uploading.set(false); }
+  }
+
   async applyFree(): Promise<boolean> {
     if (!this.freeChanged()) return true;
     const gratuita = this.free.value;
@@ -210,7 +292,7 @@ export class AdminFontDialog implements OnInit {
     this.uploading.set(true); this.error.set('');
     try {
       const change = gratuita ? { gratuita } : { gratuita, precio: Number(this.price.value), ...(this.familyPrice.value ? { precioFamilia: Number(this.familyPrice.value) } : {}) };
-      this.font.set(await firstValueFrom(this.service.setFree(this.fontId()!, change)));
+      this.showFont(await firstValueFrom(this.service.setFree(this.fontId()!, change)));
       return true;
     } catch (e) { this.error.set(this.serverMessage(e)); return false; }
     finally { this.uploading.set(false); }

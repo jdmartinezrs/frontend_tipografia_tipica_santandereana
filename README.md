@@ -147,6 +147,7 @@ Cada requisito tiene su spec en `docs/specs/` (spec → pruebas → código).
 
 - **Pantalla:** `/admin/fuentes`. Tabla de 10 fuentes por página, las recién agregadas primero, con búsqueda, con el mismo diseño que la de artistas, estado (Publicada u Oculta) y botones Editar y Publicar/Ocultar.
 - Ventana **"Agregar nueva fuente"** o **"Gestionar fuente"**: datos de la tipografía (nombre, artista, categoría, precio por peso, precio de la familia opcional y descripción) y subida de variantes (TTF, OTF, WOFF o WOFF2) con el resultado por archivo y la opción "Publicar ahora".
+- **Precios:** en "Gestionar fuente" se cambia el precio de cada peso, o el mismo para todos, y el de la familia. No hace falta subir archivos. Spec: [precios](docs/specs/precios-fuentes.md).
 - **Fuente gratuita:** una casilla que oculta los precios; el cliente ve "Gratis" y solo paga la licencia si no elige la personal. Se puede cambiar después en "Gestionar fuente"; al quitarla se pide un precio para los pesos que no tengan.
 
 ### Navegación y permisos
