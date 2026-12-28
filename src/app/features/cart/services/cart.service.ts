@@ -22,6 +22,10 @@ export class CartService {
   }
   remove(itemId: number): Observable<Cart> { return this.keep(this.http.delete<Cart>(`${this.url}/items/${itemId}`)); }
 
+  /** RF-19 · Solo viaja el código: el descuento lo calcula el servidor. */
+  applyCoupon(codigo: string): Observable<Cart> { return this.keep(this.http.post<Cart>(`${this.url}/cupon`, { codigo })); }
+  removeCoupon(): Observable<Cart> { return this.keep(this.http.delete<Cart>(`${this.url}/cupon`)); }
+
   /** Al cambiar de usuario: olvida el carrito y descarta las respuestas que sigan en camino. */
   clear(): void { this.lastRequest++; this.state.set(null); }
 

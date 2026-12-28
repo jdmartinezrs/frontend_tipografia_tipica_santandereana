@@ -54,6 +54,7 @@ export const routes: Routes = [
           { path: 'dashboard', loadComponent: () => import('./features/admin/pages/dashboard-page').then((m) => m.AdminDashboardPage) },
           { path: 'fuentes', loadComponent: () => import('./features/admin/pages/fonts-page').then((m) => m.AdminFontsPage) },
           { path: 'artistas', loadComponent: () => import('./features/admin/pages/artists-page').then((m) => m.AdminArtistsPage) },
+          { path: 'cupones', loadComponent: () => import('./features/admin/pages/coupons-page').then((m) => m.AdminCouponsPage) },
         ],
       },
     ],

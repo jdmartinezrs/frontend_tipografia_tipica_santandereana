@@ -19,6 +19,7 @@ export class MainSidebar {
       { label: 'Dashboard', path: '/admin/dashboard' },
       { label: 'Fuentes', path: '/admin/fuentes' },
       { label: 'Artistas', path: '/admin/artistas' },
+      { label: 'Cupones', path: '/admin/cupones' },
     ];
     return [];
   });

@@ -12,15 +12,18 @@ const w = (id: number, peso: string) => ({ id, peso, grosor: 400, estilo: 'NORMA
 const family: CartItem = {
   id: 7, tipo: 'FAMILIA', tipografiaId: 1, nombre: 'Londrina', slug: 'londrina', artista: 'Roda Bole',
   pesos: [w(10, 'Outline'), w(11, 'Shadow'), w(12, 'Sketch')], formatos: ['WOFF2', 'TTF'], licenciaId: 2,
-  precioBase: 50, precioAnterior: 75, porcentajeAhorro: 33, precioLicencia: 15, subtotal: 65, aviso: null,
+  precioBase: 50, precioAnterior: 75, porcentajeAhorro: 33, precioLicencia: 15, subtotal: 65, descuento: 0, aviso: null,
 };
 const single: CartItem = { ...family, id: 8, tipo: 'PESO', pesos: [w(11, 'Shadow')], precioBase: 25, precioAnterior: null, porcentajeAhorro: 0, subtotal: 40 };
 const base: Cart = {
   items: [family], sugerencias: [],
   licencias: [{ id: 1, tipo: 'PERSONAL', descripcion: '', precioExtra: 0 }, { id: 2, tipo: 'COMERCIAL', descripcion: '', precioExtra: 15 }],
-  resumen: { fuentes: 1, productos: 50, licencias: 15, ahorro: 25, total: 65 },
+  resumen: { fuentes: 1, productos: 50, licencias: 15, ahorro: 25, descuento: 0, total: 65 },
+  cupon: null,
 };
-const empty: Cart = { ...base, items: [], resumen: { fuentes: 0, productos: 0, licencias: 0, ahorro: 0, total: 0 } };
+const empty: Cart = { ...base, items: [], resumen: { fuentes: 0, productos: 0, licencias: 0, ahorro: 0, descuento: 0, total: 0 } };
+
+const withCoupon: Cart = { ...base, cupon: { id: 7, codigo: 'PROMO', descripcion: '20 % de descuento en todo el carrito', aviso: null }, resumen: { ...base.resumen, descuento: 13, total: 52 } };
 
 describe('CartPage (RF-12 a RF-15)', () => {
   function render(initial: Cart) {
@@ -29,6 +32,7 @@ describe('CartPage (RF-12 a RF-15)', () => {
     const service = {
       cart, load: vi.fn(() => answer(initial)), add: vi.fn(() => answer(base)),
       changeLicense: vi.fn(() => answer(initial)), remove: vi.fn(() => answer(empty)),
+      applyCoupon: vi.fn(() => answer(withCoupon)), removeCoupon: vi.fn(() => answer(base)),
     };
     const purchases = { start: vi.fn(() => of({ id: 5, urlPago: 'https://checkout.wompi.co/p/?x' as string | null })), goToCheckout: vi.fn(() => true) };
     TestBed.configureTestingModule({
@@ -48,6 +52,45 @@ describe('CartPage (RF-12 a RF-15)', () => {
     for (const t of ['Londrina', 'Familia completa', '3 pesos · Roda Bole', 'WOFF2, TTF', '$50', '$75', '$15', 'Ahorras $25']) expect(text()).toContain(t);
     expect(el.querySelector('[data-total]')!.textContent).toBe('$999');
     expect(el.querySelector('select')!.selectedOptions[0].textContent).toContain('Comercial +$15');
+  });
+
+  describe('RF-19 · cupón', () => {
+    const submit = (r: ReturnType<typeof render>, code: string) => {
+      const input = r.el.querySelector<HTMLInputElement>('#coupon')!;
+      input.value = code;
+      input.dispatchEvent(new Event('input'));
+      r.click(r.button('Aplicar'));
+    };
+
+    it('CA-1 · aplica el código y muestra el descuento y el total del servidor', () => {
+      const r = render(base);
+      submit(r, ' promo ');
+      expect(r.service.applyCoupon).toHaveBeenCalledWith('promo');
+      for (const t of ['PROMO', '20 % de descuento en todo el carrito', '-$13', 'Cupón aplicado.']) expect(r.text()).toContain(t);
+      expect(r.el.querySelector('[data-total]')!.textContent).toBe('$52');
+      expect(r.el.querySelector('#coupon')).toBeNull();
+      r.click(r.el.querySelector<HTMLElement>('[aria-label="Quitar el cupón PROMO"]')!);
+      expect(r.service.removeCoupon).toHaveBeenCalled();
+      expect(r.el.querySelector('[data-total]')!.textContent).toBe('$65');
+    });
+
+    it('un código no válido explica el motivo y conserva lo escrito', () => {
+      const r = render(base);
+      submit(r, '  ');
+      expect(r.service.applyCoupon).not.toHaveBeenCalled();
+      expect(r.text()).toContain('Escribe el código del cupón.');
+      r.service.applyCoupon.mockReturnValue(throwError(() => ({ status: 409, error: { mensaje: 'Este cupón ya venció.' } })) as never);
+      submit(r, 'VIEJO');
+      expect(r.el.querySelector('#coupon-error')!.textContent).toBe('Este cupón ya venció.');
+      expect(r.el.querySelector<HTMLInputElement>('#coupon')!.value).toBe('VIEJO');
+      expect(r.button('Ir a pagar').disabled).toBe(false);
+    });
+
+    it('RN-5 · si el cupón dejó de servir, lo avisa y no muestra descuento', () => {
+      const r = render({ ...base, cupon: { ...withCoupon.cupon!, aviso: 'Este cupón ya venció.' } });
+      expect(r.text()).toContain('Este cupón ya venció.');
+      expect(r.el.querySelector('[data-discount]')).toBeNull();
+    });
   });
 
   it('despliega y oculta los pesos de la familia', () => {

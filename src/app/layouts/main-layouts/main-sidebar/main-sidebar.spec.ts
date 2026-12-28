@@ -28,7 +28,7 @@ describe('MainSidebar', () => {
     currentUser.set({ ...currentUser()!, usuarioId: 1, nombre: 'Admin', username: 'admin', email: 'a@example.com', rol: 'ADMIN' });
     fixture.detectChanges();
     expect(Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a')).map((a) => a.getAttribute('href')))
-      .toEqual(['/admin/dashboard', '/admin/fuentes', '/admin/artistas']);
+      .toEqual(['/admin/dashboard', '/admin/fuentes', '/admin/artistas', '/admin/cupones']);
   });
 
   it('shows no links until the user role is loaded', () => {

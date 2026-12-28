@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { formatPrice, priceOrFree } from '../../../../shared/utils/price';
@@ -16,7 +17,7 @@ const NOTICE_MS = 8000;
 /** RF-12 a RF-15 · Productos, licencias, sugerencia de familia y resumen calculado por el servidor. */
 @Component({
   selector: 'app-cart-page',
-  imports: [RouterLink],
+  imports: [RouterLink, ReactiveFormsModule],
   templateUrl: './cart-page.html',
   host: { '(window:pageshow)': 'onPageShow($event)' },
 })
@@ -32,6 +33,9 @@ export class CartPage {
   readonly saving = signal(false);
   readonly error = signal('');
   readonly notice = signal('');
+  /** RF-19 · El error del cupón se muestra junto a su campo. */
+  readonly couponControl = new FormControl('', { nonNullable: true });
+  readonly couponError = signal('');
   /** RN-14 · Producto recién quitado que todavía se puede recuperar. */
   readonly removed = signal<CartItem | null>(null);
   private noticeTimer?: ReturnType<typeof setTimeout>;
@@ -77,6 +81,15 @@ export class CartPage {
   takeFamily(s: FamilySuggestion): void {
     this.save(this.service.add({ tipografiaId: s.tipografiaId, licenciaId: s.licenciaId, familia: true }), `Ahora llevas la familia completa de ${s.nombre}.`);
   }
+
+  applyCoupon(): void {
+    const code = this.couponControl.value.trim();
+    if (this.saving()) return;
+    if (!code) { this.couponError.set('Escribe el código del cupón.'); return; }
+    this.saveCoupon(this.service.applyCoupon(code), 'Cupón aplicado.', () => this.couponControl.reset());
+  }
+
+  removeCoupon(): void { this.saveCoupon(this.service.removeCoupon(), 'Quitaste el cupón.'); }
 
   /** RF-16 · Crea la compra y sale hacia la pasarela; lo gratuito no pasa por ella. */
   pay(): void {
@@ -149,6 +162,17 @@ export class CartPage {
         this.error.set(apiErrorMessage(e, 'No se pudo actualizar el carrito. Inténtalo de nuevo.'));
         this.saving.set(false);
       },
+    });
+  }
+
+  private saveCoupon(request: Observable<Cart>, done: string, after?: () => void): void {
+    this.saving.set(true);
+    this.error.set('');
+    this.couponError.set('');
+    this.clearNotice();
+    request.subscribe({
+      next: () => { after?.(); this.show(done); this.saving.set(false); },
+      error: (e: HttpErrorResponse) => { this.couponError.set(apiErrorMessage(e, 'No se pudo actualizar el cupón. Inténtalo de nuevo.')); this.saving.set(false); },
     });
   }
 

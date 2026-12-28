@@ -4,7 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Cart } from '../models/cart';
 import { CartService } from './cart.service';
 
-const cart = (fuentes: number): Cart => ({ items: [], sugerencias: [], licencias: [], resumen: { fuentes, productos: 0, licencias: 0, ahorro: 0, total: 0 } });
+const cart = (fuentes: number): Cart => ({ items: [], sugerencias: [], licencias: [], cupon: null, resumen: { fuentes, productos: 0, licencias: 0, ahorro: 0, descuento: 0, total: 0 } });
 
 describe('CartService (RF-12 a RF-15)', () => {
   const url = 'http://localhost:8080/api/carrito';
@@ -32,6 +32,13 @@ describe('CartService (RF-12 a RF-15)', () => {
     service.remove(9).subscribe();
     http.expectOne({ method: 'DELETE', url: `${url}/items/9` }).flush(cart(0));
     expect(service.fontCount()).toBe(0);
+    service.applyCoupon('PROMO').subscribe();                                       // RF-19 RN-8 · solo el código
+    const coupon = http.expectOne(`${url}/cupon`);
+    expect([coupon.request.method, coupon.request.body]).toEqual(['POST', { codigo: 'PROMO' }]);
+    coupon.flush(cart(2));
+    service.removeCoupon().subscribe();
+    http.expectOne({ method: 'DELETE', url: `${url}/cupon` }).flush(cart(3));
+    expect(service.fontCount()).toBe(3);
   });
 
   it('una respuesta atrasada no pisa a la más reciente ni revive un carrito olvidado', () => {
